@@ -1,0 +1,44 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can only read and write their own profile document
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      // Users can only read and write their own level progress documents
+      match /progress/{levelId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      // Users can only read and write their own room & inventory documents
+      match /inventory/{itemId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /room/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /achievements/{achievementId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /quests/{questId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /skills/{skillId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /dailyReward/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /bossProgress/{bossId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+  }
+}

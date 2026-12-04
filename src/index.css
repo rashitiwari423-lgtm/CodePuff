@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+
+  /* Core CodePuff Fantasy Palette: soft pink, lavender, purple, cream, small blue accents */
+  --color-puff-cream: #FFF9F3;
+  --color-puff-pink-50: #FFF3F8;
+  --color-puff-pink-100: #FFE3F0;
+  --color-puff-pink-200: #FFC7E1;
+  --color-puff-pink-400: #F472B6;
+  --color-puff-pink-500: #EC549D;
+  --color-puff-pink-600: #D13D85;
+
+  --color-puff-lavender-50: #F6F1FF --color-puff-lavender-100: #ECE2FF;
+  --color-puff-lavender-200: #DCCBFF;
+  --color-puff-lavender-400: #A78BFA;
+
+  --color-puff-purple-700: #5B3E82;
+  --color-puff-purple-800: #45315D;
+  --color-puff-purple-900: #332248;
+
+  --color-puff-blue-100: #DFF2FF;
+  --color-puff-blue-300: #8BD0FA;
+  --color-puff-blue-500: #52B2F5;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-puff-cream);
+    color: var(--color-puff-purple-800);
+  }
+}
+
+/* Subtle, lightweight game UI animations (avoiding heavy/complex motion) */
+@keyframes puff-float {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes puff-float-slow {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes puff-twinkle {
+
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes puff-cloud-drift {
+
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+
+  50% {
+    transform: translateX(12px);
+  }
+}
+
+@keyframes puff-glow-pulse {
+
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-puff-float {
+  animation: puff-float 4.2s ease-in-out infinite;
+}
+
+.animate-puff-float-slow {
+  animation: puff-float-slow 5.5s ease-in-out infinite;
+}
+
+.animate-puff-twinkle {
+  animation: puff-twinkle 3.2s ease-in-out infinite;
+}
+
+.animate-puff-cloud {
+  animation: puff-cloud-drift 9s ease-in-out infinite;
+}
+
+.animate-puff-glow {
+  animation: puff-glow-pulse 3.6s ease-in-out infinite;
+}
+
+/* Tactile game-card and button shadow helpers (solid/layered borders, not heavy 3D) */
+.game-pill-shadow {
+  box-shadow: 0 4px 14px -2px rgba(91, 62, 130, 0.14);
+}
+
+.game-cta-primary {
+  box-shadow:
+    0 5px 0 #C93A7F,
+    0 12px 24px -4px rgba(236, 84, 157, 0.38);
+}
+
+.game-cta-primary:hover {
+  box-shadow:
+    0 6px 0 #C93A7F,
+    0 15px 28px -4px rgba(236, 84, 157, 0.45);
+}
+
+.game-cta-primary:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 2px 0 #C93A7F,
+    0 6px 14px -2px rgba(236, 84, 157, 0.32);
+}
+
+.game-cta-secondary {
+  box-shadow:
+    0 4px 0 #D8C7F5,
+    0 10px 20px -4px rgba(91, 62, 130, 0.16);
+}
+
+.game-cta-secondary:hover {
+  box-shadow:
+    0 5px 0 #D8C7F5,
+    0 12px 24px -4px rgba(91, 62, 130, 0.22);
+}
+
+.game-cta-secondary:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 #D8C7F5,
+    0 6px 12px -2px rgba(91, 62, 130, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .animate-puff-float,
+  .animate-puff-float-slow,
+  .animate-puff-twinkle {
+    animation: none;
+  }
+}
