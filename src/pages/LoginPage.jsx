@@ -8,6 +8,7 @@ import AuthField from '../components/auth/AuthField';
 import GameButton from '../components/common/GameButton';
 import { auth } from '../firebase/firebase';
 import { mapFirebaseAuthError, useAuth } from '../context/AuthContext';
+import { isValidThemeId } from '../themes/themesConfig';
 
 function GoogleLogoIcon() {
   return (
@@ -34,7 +35,7 @@ function GoogleLogoIcon() {
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const { isAuthenticated, authLoading, login } = useAuth();
+  const { isAuthenticated, authLoading, profile, login } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -43,10 +44,12 @@ export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && isAuthenticated && !isSubmitting) {
-      navigate('/map', { replace: true });
+    if (!authLoading && isAuthenticated && !isSubmitting && profile) {
+      navigate(isValidThemeId(profile.theme) ? '/' : '/choose-theme', {
+        replace: true,
+      });
     }
-  }, [authLoading, isAuthenticated, isSubmitting, navigate]);
+  }, [authLoading, isAuthenticated, isSubmitting, profile, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -64,8 +67,11 @@ export default function LoginPage() {
 
     setIsSubmitting(true);
     try {
-      await login({ email, password });
-      navigate('/map');
+      const loggedInProfile = await login({ email, password });
+      navigate(
+        isValidThemeId(loggedInProfile?.theme) ? '/' : '/choose-theme',
+        { replace: true }
+      );
     } catch (err) {
       setError(mapFirebaseAuthError(err));
     } finally {

@@ -1,16 +1,16 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import fantasyBackdrop from '../../assets/fantasy-backdrop.jpg';
 import MinimalNavHeader from '../layout/MinimalNavHeader';
 import PipCompanion from './PipCompanion';
 import HeroTitleGroup from './HeroTitleGroup';
 import QuestInfoCard from './QuestInfoCard';
+import ThemeBackdrop from '../themes/ThemeBackdrop';
 
 const BOTTOM_SHORTCUTS = [
   { to: '/worlds', icon: '🌍', label: 'Explore Worlds' },
-  { to: '/backpack', icon: '💻', label: 'Coding Skills' },
+  { to: '/backpack', icon: '🎒', label: 'Learning Skills' },
   { to: '/room', icon: '🏠', label: "Pip's Room" },
-  { to: '/lab', icon: '🧪', label: 'Code Lab' },
+  { to: '/lab', icon: '💻', label: 'Magic Code Lab' },
 ];
 
 export default function FantasyHeroScene() {
@@ -21,18 +21,8 @@ export default function FantasyHeroScene() {
       aria-label="Welcome to Puffland"
       className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#F7ECFC]"
     >
-      {/* Full-Screen Puffland World Environment */}
-      <img
-        src={fantasyBackdrop}
-        alt="Puffland pastel fantasy world with cherry blossoms, floating castle island, waterfall, and meadow"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center select-none"
-      />
-
-      {/* Minimal Ambient Top & Bottom Veil for Clarity */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FFF9FC]/28 via-transparent to-[#45315D]/10"
-      />
+      {/* Full-Screen Active Theme Environment */}
+      <ThemeBackdrop variant="home" />
 
       {/* TOP BAR: Light Minimal Floating Navigation + Compact HUD */}
       <MinimalNavHeader pathname={pathname} />

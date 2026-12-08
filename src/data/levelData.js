@@ -162,12 +162,91 @@ const CODE_LEVEL_VALIDATORS = {
   },
 };
 
+export function evaluatePathPuzzle(question, steps = []) {
+  const grid = question?.grid;
+  if (!grid) {
+    return { passed: false, trace: [], feedback: "Let's check the map! 🌟" };
+  }
+  const obstacleSet = new Set(
+    (grid.obstacles || []).map((o) => `${o.r},${o.c}`)
+  );
+  const deltaMap = {
+    UP: { dr: -1, dc: 0 },
+    DOWN: { dr: 1, dc: 0 },
+    LEFT: { dr: 0, dc: -1 },
+    RIGHT: { dr: 0, dc: 1 },
+  };
+
+  let r = grid.start.r;
+  let c = grid.start.c;
+  const trace = [{ r, c, bonked: false }];
+  let bonked = false;
+
+  for (const dir of steps) {
+    const d = deltaMap[dir];
+    if (!d) continue;
+    const nr = r + d.dr;
+    const nc = c + d.dc;
+    if (
+      nr < 0 ||
+      nr >= grid.rows ||
+      nc < 0 ||
+      nc >= grid.cols ||
+      obstacleSet.has(`${nr},${nc}`)
+    ) {
+      bonked = true;
+      trace.push({ r, c, bonked: true });
+      break;
+    }
+    r = nr;
+    c = nc;
+    trace.push({ r, c, bonked: false });
+  }
+
+  const reachedGoal = !bonked && r === grid.goal.r && c === grid.goal.c;
+  return {
+    passed: reachedGoal,
+    trace,
+    feedback: reachedGoal
+      ? 'Pip found the treasure! 💎'
+      : bonked
+        ? "Oops! There's a rock or edge there — let's try another way! 🌟"
+        : question.hint || 'Add a few more arrow steps to reach the treasure! 💎',
+  };
+}
+
+export function evaluateMathQuestion(question, selectedValue) {
+  if (!question) {
+    return { passed: false, feedback: "Let's try again! 🌟" };
+  }
+  if (question.type === 'path-puzzle' && Array.isArray(selectedValue)) {
+    return evaluatePathPuzzle(question, selectedValue);
+  }
+  const normalizedSelected = String(selectedValue ?? '').trim().toLowerCase();
+  const normalizedCorrect = String(question.correctAnswer ?? '').trim().toLowerCase();
+  const passed = normalizedSelected === normalizedCorrect;
+
+  return {
+    passed,
+    feedback: passed
+      ? 'Great job! 🌟'
+      : question.hint || "Almost! Let's look carefully. 🌸",
+  };
+}
+
 // Build indexed map preserving existing consumer interface cleanly
 export const LEVELS = Object.fromEntries(
   CENTRAL_LEVELS.map((lvl) => {
-    const validator = CODE_LEVEL_VALIDATORS[lvl.id]
-      ? (code) => CODE_LEVEL_VALIDATORS[lvl.id](code)
-      : (code) => simulatePipChallenge(code, lvl);
+    const isInteractive = lvl.mode === 'math' || lvl.mode === 'activity';
+    const validator = isInteractive
+      ? (selected, questionIndex = 0) =>
+          evaluateMathQuestion(
+            lvl.questions?.[questionIndex] || { correctAnswer: lvl.answer, hint: lvl.hint },
+            selected
+          )
+      : CODE_LEVEL_VALIDATORS[lvl.id]
+        ? (code) => CODE_LEVEL_VALIDATORS[lvl.id](code)
+        : (code) => simulatePipChallenge(code, lvl);
 
     return [
       lvl.id,

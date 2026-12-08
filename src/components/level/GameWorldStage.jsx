@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   BlossomFlowerIcon,
   CoinIcon,
@@ -6,6 +6,8 @@ import {
   StarSparkleIcon,
   TinyCloudIcon,
 } from '../common/GameIcon';
+import MathVisualStage from './MathVisualStage';
+import PipLearningCompanion, { PIP_STATES } from './PipLearningCompanion';
 
 const PIP_PLATFORM_POSITIONS = [
   { left: '14%', bottom: '30%' }, // Start
@@ -21,21 +23,38 @@ const DIR_ARROW = {
   W: '←',
 };
 
-function PipMiniSprite({ status, showHint = false, facing = 'E' }) {
-  const isConfused = status === 'error';
-  const isThinking = showHint && status === 'idle';
-  const isCelebrating = status === 'success';
+function PipMiniSprite({ status, showHint = false, facing = 'E', mood = null }) {
+  const effectiveMood =
+    mood ||
+    (status === 'success'
+      ? 'celebrating'
+      : status === 'error'
+        ? 'gentle-confused'
+        : showHint
+          ? 'thinking'
+          : status === 'running'
+            ? 'excited'
+            : 'idle');
+
+  const isConfused = effectiveMood === 'gentle-confused';
+  const isThinking = effectiveMood === 'thinking';
+  const isCelebrating = effectiveMood === 'celebrating';
+  const isExcited = effectiveMood === 'excited';
+  const isSurprised = effectiveMood === 'surprised';
+  const isHappy = effectiveMood === 'happy';
 
   return (
     <div
       className={`relative ${
-        status === 'idle' || isCelebrating ? 'animate-puff-float-slow' : ''
+        effectiveMood === 'idle' || isCelebrating || isHappy
+          ? 'animate-puff-float-slow'
+          : ''
       }`}
       style={{
         transform: facing === 'W' ? 'scaleX(-1)' : undefined,
       }}
     >
-      {/* Tiny expressive mood tag above Pip */}
+      {/* Expressive mood tag above Pip */}
       {isThinking && (
         <span className="absolute -top-3 -right-1 z-20 text-sm select-none">
           🤔
@@ -43,7 +62,7 @@ function PipMiniSprite({ status, showHint = false, facing = 'E' }) {
       )}
       {isConfused && (
         <span className="absolute -top-3 -right-1 z-20 text-sm select-none">
-          😅
+          🌸
         </span>
       )}
       {isCelebrating && (
@@ -51,12 +70,27 @@ function PipMiniSprite({ status, showHint = false, facing = 'E' }) {
           🎉
         </span>
       )}
+      {isExcited && (
+        <span className="absolute -top-3 -right-1 z-20 text-sm select-none">
+          🤩
+        </span>
+      )}
+      {isSurprised && (
+        <span className="absolute -top-3 -right-1 z-20 text-sm select-none">
+          😮
+        </span>
+      )}
+      {isHappy && (
+        <span className="absolute -top-3 -right-1 z-20 text-sm select-none">
+          😊
+        </span>
+      )}
 
       <svg
         viewBox="0 0 110 118"
         fill="none"
         className="h-auto w-14 drop-shadow-[0_6px_8px_rgba(69,49,93,0.2)] sm:w-20"
-        aria-label="Pip coding companion on stage"
+        aria-label="Pip learning companion on stage"
       >
         <ellipse cx="55" cy="110" rx="26" ry="5" fill="#45315D" opacity="0.2" />
         <path
@@ -148,10 +182,59 @@ export default function GameWorldStage({
   showHint = false,
   pipMessage = '',
   level = null,
+  mathState = null,
 }) {
   const board = level?.board || null;
   const activePos = PIP_PLATFORM_POSITIONS[pipStep] ?? PIP_PLATFORM_POSITIONS[0];
   const isCodeOrDebug = level?.mode === 'code' || level?.mode === 'debug';
+  const isMath = level?.mode === 'math' || level?.mode === 'activity';
+  const [isActivityAnimating, setIsActivityAnimating] = useState(false);
+
+  const getPipStorySpeech = (q) => {
+    if (!q) return `${level?.worldEmoji || '🌸'} Pick your answer!`;
+    if (status === 'success') {
+      if (q.visualType === 'plant-growth') return 'Look! It grew into a flower! 🌸';
+      if (q.visualType === 'subtraction') return `${q.correctAnswer} left! Great job! 🎉`;
+      return 'Yay! You found it! 🎉⭐';
+    }
+    if (showHint) {
+      return q.visualType === 'counting'
+        ? "Let's count 1 by 1 together! ✨"
+        : 'Look closely at the glowing clue! 💡';
+    }
+    switch (q.visualType) {
+      case 'compare':
+        return 'Hmm... which group has more? 👀';
+      case 'counting':
+        return "Let's count each one together! 1, 2... 🔢";
+      case 'addition':
+        return 'Watch them join into my basket! 🧺';
+      case 'subtraction':
+        return 'Watch carefully as some fly away! 🎈';
+      case 'plant-growth':
+        return 'Watch our little seed grow! 🌱';
+      default:
+        return q.prompt;
+    }
+  };
+
+  const effectiveMathPipState =
+    status === 'success'
+      ? PIP_STATES.CELEBRATING
+      : status === 'error'
+        ? PIP_STATES.CONFUSED
+        : mathState?.isSpeaking
+          ? PIP_STATES.EXPLAINING
+          : showHint
+            ? PIP_STATES.THINKING
+            : isActivityAnimating
+              ? mathState?.currentQuestion?.visualType === 'counting' ||
+                mathState?.currentQuestion?.visualType === 'addition'
+                ? PIP_STATES.COUNTING
+                : mathState?.currentQuestion?.visualType === 'compare'
+                  ? PIP_STATES.LOOKING
+                  : PIP_STATES.CURIOUS
+              : mathState?.pipMood || PIP_STATES.ENCOURAGING;
 
   const currentFrame = pipFrame || (board
     ? {
@@ -171,25 +254,31 @@ export default function GameWorldStage({
     status === 'success'
       ? level?.isBoss
         ? 'Bug Boss Defeated! 🎉👾'
-        : isCodeOrDebug
-          ? '⭐ Challenge Complete! Code passed! 🎉'
-          : '⭐ Challenge Complete! Yay! 🎉'
+        : isMath
+          ? 'Yay! You did it! 🎉⭐'
+          : isCodeOrDebug
+            ? '⭐ Challenge Complete! Code passed! 🎉'
+            : '⭐ Challenge Complete! Yay! 🎉'
       : status === 'running'
-        ? currentFrame?.action === 'turn_left' || currentFrame?.action === 'turn_right'
-          ? 'Turning around! 💫'
-          : currentFrame?.action === 'jump'
-            ? 'Wheee! Jump! ✨'
-            : currentFrame?.action === 'collect'
-              ? 'Got a star! ⭐'
-              : isCodeOrDebug
-                ? 'Running test cases...! ✨'
-                : 'Following your code...! ✨'
+        ? isMath
+          ? 'Great answer! ⭐🎉'
+          : currentFrame?.action === 'turn_left' || currentFrame?.action === 'turn_right'
+            ? 'Turning around! 💫'
+            : currentFrame?.action === 'jump'
+              ? 'Wheee! Jump! ✨'
+              : currentFrame?.action === 'collect'
+                ? 'Got a star! ⭐'
+                : isCodeOrDebug
+                  ? 'Running test cases...! ✨'
+                  : 'Following your code...! ✨'
         : showHint
-          ? 'Hmm... check the hint clue! 🤔💡'
+          ? getPipStorySpeech(mathState?.currentQuestion)
           : pipMessage ||
-            (isCodeOrDebug
-              ? `${level.worldEmoji || '✨'} ${level.topic} Challenge!`
-              : level?.goalLabel || 'Help me reach the flag! 🌸');
+            (isMath
+              ? getPipStorySpeech(mathState?.currentQuestion)
+              : isCodeOrDebug
+                ? `${level.worldEmoji || '✨'} ${level.topic} Challenge!`
+                : level?.goalLabel || 'Help me reach the flag! 🌸');
 
   const tileThemeClass =
     level?.worldNumber === 2
@@ -199,7 +288,10 @@ export default function GameWorldStage({
         : 'border-[#8AD173] bg-[#D6F3BE]';
 
   return (
-    <div className="relative h-full min-h-[340px] w-full overflow-hidden rounded-[2rem] border-3 border-[#DFCEFA] bg-[#FDF1F8] shadow-[0_14px_32px_-8px_rgba(91,62,130,0.18)] sm:min-h-[380px] lg:min-h-[455px]">
+    <div
+      data-theme-isolated="true"
+      className="relative h-full min-h-[340px] w-full overflow-hidden rounded-[2rem] border-3 border-[var(--theme-card-border)] bg-[#FDF1F8] shadow-[0_14px_32px_-8px_rgba(91,62,130,0.18)] sm:min-h-[380px] lg:min-h-[455px]"
+    >
       {/* Pastel Sky & Soft Meadow Hills */}
       <svg
         viewBox="0 0 600 420"
@@ -247,9 +339,16 @@ export default function GameWorldStage({
         <circle cx="92" cy="54" r="4" fill="#FFF7FB" stroke="#EC549D" strokeWidth="1.5" />
       </svg>
 
-      {/* Subtle Clouds */}
+      {/* Subtle Clouds & Living Environment Accents */}
       <TinyCloudIcon className="animate-puff-cloud pointer-events-none absolute top-6 left-[34%] w-20 opacity-85" />
       <TinyCloudIcon className="animate-puff-cloud pointer-events-none absolute top-14 right-[10%] w-16 opacity-80" />
+      <span
+        aria-hidden="true"
+        className="animate-puff-butterfly pointer-events-none absolute top-22 left-[24%] z-10 text-lg select-none opacity-85"
+      >
+        🦋
+      </span>
+      <StarSparkleIcon className="animate-puff-twinkle pointer-events-none absolute top-11 left-[58%] h-3.5 w-3.5 opacity-60" />
 
       {/* Top-Right Goal / Test Case Chip */}
       <div className="pointer-events-none absolute top-3.5 right-3.5 z-20 rounded-2xl border-2 border-[#E6D8FA] bg-[#FFFDF9]/92 px-3 py-1.5 text-right shadow-xs">
@@ -281,18 +380,45 @@ export default function GameWorldStage({
         </div>
       )}
 
-      {/* Simple Foreground Flowers */}
+      {/* Simple Swaying Foreground Flowers */}
       <div className="pointer-events-none absolute bottom-3 left-6 flex items-end gap-3">
-        <BlossomFlowerIcon className="h-6 w-6" />
-        <BlossomFlowerIcon className="h-5 w-5" petalColor="#DCCBFF" />
+        <BlossomFlowerIcon className="animate-puff-plant-sway h-6 w-6" />
+        <BlossomFlowerIcon className="animate-puff-plant-sway h-5 w-5" petalColor="#DCCBFF" />
       </div>
       <div className="pointer-events-none absolute right-7 bottom-3 flex items-end gap-2.5">
-        <BlossomFlowerIcon className="h-5 w-5" petalColor="#FFE68A" />
-        <BlossomFlowerIcon className="h-6 w-6" />
+        <BlossomFlowerIcon className="animate-puff-plant-sway h-5 w-5" petalColor="#FFE68A" />
+        <BlossomFlowerIcon className="animate-puff-plant-sway h-6 w-6" />
       </div>
 
-      {/* INTERACTIVE 2D GRID STAGE (Worlds 1-3 Pip Movement Levels) */}
-      {board && currentFrame ? (
+      {/* INTERACTIVE LEARNING STAGE (All 5 Worlds) */}
+      {isMath && mathState ? (
+        <div className="relative z-20 flex h-full min-h-[340px] flex-col items-center justify-between gap-3 px-4 pt-15 pb-14 sm:min-h-[400px] lg:min-h-[455px]">
+          <div className="flex w-full flex-1 items-center justify-center">
+            <MathVisualStage
+              question={mathState.currentQuestion}
+              animKey={mathState.animKey}
+              roundSolved={mathState.roundSolved}
+              levelSolved={status === 'success'}
+              showHint={showHint}
+              pathSteps={mathState.pathSteps}
+              pathFrame={mathState.pathFrame}
+              onSelectOption={mathState.onSelectOption}
+              onAnimatingChange={setIsActivityAnimating}
+            />
+          </div>
+
+          {/* Participating Pip Companion standing on the meadow with Read-Aloud bubble */}
+          <div className="self-start sm:pl-1">
+            <PipLearningCompanion
+              state={effectiveMathPipState}
+              holdingUmbrella={mathState?.currentQuestion?.skyMode === 'rain'}
+              holdingCupcake={status === 'success' && mathState?.currentQuestion?.visualType === 'money'}
+              bubbleText={bubbleText}
+              onSpeakBubble={mathState.onReadAloud}
+            />
+          </div>
+        </div>
+      ) : board && currentFrame ? (
         <div className="relative z-20 flex h-full min-h-[340px] flex-col items-center justify-center px-4 pt-16 pb-16 sm:min-h-[380px] lg:min-h-[455px]">
           {/* Pip Floating Speech Bubble */}
           <div className="mb-3 max-w-[270px] rounded-2xl border-2 border-[#E3D1FA] bg-[#FFF9F3]/95 px-3.5 py-1.5 text-center shadow-sm">

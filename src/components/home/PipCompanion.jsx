@@ -3,7 +3,7 @@ import { PIP_LINES } from '../../data/playerMock';
 import { StarSparkleIcon } from '../common/GameIcon';
 export function PipArtwork({
   className = 'h-auto w-[210px] drop-shadow-[0_10px_14px_rgba(69,49,93,0.18)] md:w-[225px] xl:w-[265px]',
-  ariaLabel = 'Pip the coding bunny companion sitting with a laptop',
+  ariaLabel = 'Pip the learning bunny companion',
 }) {
   return (
     <svg
@@ -298,7 +298,7 @@ export default function PipCompanion({ minimal = false }) {
           type="button"
           onClick={handleCycleTip}
           title="Tap Pip!"
-          aria-label="Pip the coding bunny companion"
+          aria-label="Pip the learning bunny companion"
           className="cursor-pointer transition-transform duration-200 hover:-translate-y-1 focus:outline-none"
         >
           <PipArtwork className="h-auto w-[175px] drop-shadow-[0_12px_16px_rgba(69,49,93,0.2)] sm:w-[215px] xl:w-[250px]" />
@@ -339,7 +339,7 @@ export default function PipCompanion({ minimal = false }) {
       <button
         type="button"
         onClick={handleCycleTip}
-        aria-label="Pip the coding bunny companion"
+        aria-label="Pip the learning bunny companion"
         className="group relative cursor-pointer transition-transform duration-200 hover:-translate-y-1 focus:outline-none"
       >
         <PipArtwork />
@@ -348,7 +348,7 @@ export default function PipCompanion({ minimal = false }) {
       {/* Companion Nameplate */}
       <div className="mt-0.5 inline-flex items-center gap-1.5 rounded-full border-2 border-[#E3D1FA] bg-[#FFF9F3]/92 px-3 py-0.5 text-[11px] font-extrabold text-[#5B3E82] shadow-xs">
         <span className="h-2 w-2 rounded-full bg-[#68D391]" aria-hidden="true" />
-        <span>Pip • Coding Companion</span>
+        <span>Pip • Learning Companion</span>
       </div>
     </div>
   );

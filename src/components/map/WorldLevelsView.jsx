@@ -16,7 +16,7 @@ export default function WorldLevelsView({ world, progress = {}, onBack }) {
     const entry = progress[globalId] || {};
     const isCompleted = Boolean(entry.completed);
     const isUnlocked =
-      world.unlocked && (globalId === 1 || Boolean(progress[globalId - 1]?.completed));
+      world.unlocked && (i === 0 || Boolean(progress[globalId - 1]?.completed));
     const isCurrent = isUnlocked && !isCompleted;
     const stars = isCompleted ? Math.max(1, Math.min(3, Number(entry.stars || 3))) : 0;
 
@@ -177,27 +177,6 @@ export default function WorldLevelsView({ world, progress = {}, onBack }) {
           })}
         </div>
 
-        {/* Optional Bug Kingdom Final Boss CTA */}
-        {world.id === 'bug-boss-arena' && isWorldCompleted && (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#F2BDD8] bg-[#FFF2F8] px-4 py-3">
-            <div>
-              <p className="font-[var(--font-display)] text-base font-bold text-[#45315D]">
-                👾 NullBug Boss Battle Unlocked!
-              </p>
-              <p className="text-xs font-bold text-[#7A578F]">
-                You cleared all Bug Kingdom puzzles — challenge NullBug in the final arena!
-              </p>
-            </div>
-            <GameButton
-              variant="primary"
-              size="md"
-              onClick={() => navigate('/boss/nullbug')}
-              className="px-5 py-2.5 text-sm"
-            >
-              <span>👾 Enter Boss Arena</span>
-            </GameButton>
-          </div>
-        )}
       </div>
     </section>
   );

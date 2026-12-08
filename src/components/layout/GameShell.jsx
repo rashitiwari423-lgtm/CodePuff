@@ -49,10 +49,18 @@ export default function GameShell({ children, transparentHud = false }) {
             key={item.to}
             to={item.to}
             onClick={onItemClick}
+            style={
+              active
+                ? {
+                    background: 'var(--theme-nav-active-bg)',
+                    color: 'var(--theme-nav-active-text)',
+                  }
+                : { color: 'var(--theme-sidebar-text)' }
+            }
             className={`group flex items-center justify-between rounded-2xl px-3.5 py-2.5 font-[var(--font-display)] text-sm font-semibold transition-all duration-150 ${
               active
-                ? 'bg-gradient-to-r from-[#F05FA4] to-[#E14A93] text-white shadow-[0_8px_20px_-6px_rgba(236,84,157,0.6)]'
-                : 'text-[#EFE4FF] hover:bg-white/10 hover:text-white'
+                ? 'shadow-[0_8px_20px_-6px_var(--theme-glow)]'
+                : 'hover:bg-white/10 hover:text-white'
             }`}
           >
             <span className="flex items-center gap-3">
@@ -76,11 +84,16 @@ export default function GameShell({ children, transparentHud = false }) {
   );
 
   return (
-    <div className="flex min-h-screen w-full overflow-x-hidden bg-[#F7ECFC] text-[#45315D]">
+    <div className="wp-themed-page-bg flex min-h-screen w-full overflow-x-hidden bg-[#F7ECFC] text-[#45315D]">
       {/* DESKTOP SIDEBAR (Calm Vertical Game Menu) */}
       <aside
         aria-label="CodePuff Sidebar"
-        className="sticky top-0 hidden h-screen w-[228px] shrink-0 flex-col justify-between border-r border-[#6A4C93]/40 bg-gradient-to-b from-[#493168] via-[#513772] to-[#3B2657] py-4 shadow-[4px_0_24px_-8px_rgba(51,34,72,0.3)] lg:flex"
+        style={{
+          background:
+            'linear-gradient(180deg, var(--theme-sidebar-from) 0%, var(--theme-sidebar-via) 50%, var(--theme-sidebar-to) 100%)',
+          borderColor: 'var(--theme-sidebar-border)',
+        }}
+        className="sticky top-0 hidden h-screen w-[228px] shrink-0 flex-col justify-between border-r py-4 shadow-[4px_0_24px_-8px_rgba(51,34,72,0.3)] lg:flex"
       >
         <div className="flex flex-1 flex-col">
           <div className="px-3">
@@ -107,7 +120,13 @@ export default function GameShell({ children, transparentHud = false }) {
             onClick={() => setDrawerOpen(false)}
             className="fixed inset-0 bg-[#321E4A]/45 backdrop-blur-xs"
           />
-          <aside className="relative z-10 flex h-full w-[240px] flex-col justify-between bg-gradient-to-b from-[#493168] to-[#3B2657] py-4 shadow-2xl">
+          <aside
+            style={{
+              background:
+                'linear-gradient(180deg, var(--theme-sidebar-from) 0%, var(--theme-sidebar-to) 100%)',
+            }}
+            className="relative z-10 flex h-full w-[240px] flex-col justify-between py-4 shadow-2xl"
+          >
             <div className="flex flex-1 flex-col">
               <div className="flex items-center justify-between px-3">
                 <BrandLogo theme="plum" compact />
@@ -134,10 +153,18 @@ export default function GameShell({ children, transparentHud = false }) {
       <div className="relative flex min-w-0 flex-1 flex-col pb-16 md:pb-0">
         {/* Top Compact HUD Bar */}
         <header
+          style={
+            transparentHud
+              ? undefined
+              : {
+                  backgroundColor: 'var(--theme-header-bg)',
+                  borderColor: 'var(--theme-header-border)',
+                }
+          }
           className={`z-30 flex items-center justify-between gap-2 px-3 py-2.5 sm:px-5 lg:justify-end ${
             transparentHud
               ? 'pointer-events-auto lg:absolute lg:top-0 lg:right-0 lg:left-0 lg:bg-transparent'
-              : 'border-b border-[#E5DAFA] bg-[#FFFDF9]/82 backdrop-blur-md'
+              : 'border-b backdrop-blur-md'
           }`}
         >
           {/* Tablet Sidebar Trigger + Mobile Brand */}

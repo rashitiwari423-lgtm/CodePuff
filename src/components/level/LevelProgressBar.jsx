@@ -53,8 +53,11 @@ export default function LevelProgressBar({
             aria-label="World level progress"
           >
             <div
-              className="h-full rounded-full bg-[#EC549D] transition-all duration-500"
-              style={{ width: `${progressPercent}%` }}
+              className="h-full rounded-full transition-all duration-500"
+              style={{
+                width: `${progressPercent}%`,
+                backgroundColor: 'var(--theme-primary)',
+              }}
             />
           </div>
         </div>

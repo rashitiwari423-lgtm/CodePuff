@@ -1,84 +1,100 @@
+export const ACHIEVEMENT_CATEGORIES = [
+  { id: 'all', label: 'All', icon: '⭐' },
+  { id: 'learning', label: 'Learning', icon: '📚' },
+  { id: 'exploring', label: 'Exploring', icon: '🌈' },
+  { id: 'puzzle', label: 'Puzzle', icon: '🧩' },
+  { id: 'creativity', label: 'Creativity', icon: '🎨' },
+  { id: 'special', label: 'Special', icon: '🐰' },
+];
+
 export const ACHIEVEMENT_DEFINITIONS = [
   {
     id: 'first-steps',
-    title: 'First Steps',
-    description: 'Complete your first coding challenge.',
+    category: 'learning',
+    title: 'First Sprout',
+    description: 'Complete your first learning activity.',
     icon: '🌱',
+    rewardStars: 1,
     rewardXp: 20,
     target: 1,
     getProgress: (stats) => stats.levelsCompleted,
   },
   {
-    id: 'problem-solver',
-    title: 'Problem Solver',
-    description: 'Complete 5 coding challenges.',
-    icon: '🧠',
+    id: 'math-explorer',
+    category: 'learning',
+    title: 'Math Explorer',
+    description: 'Complete 5 Math activities.',
+    icon: '🔢',
+    rewardStars: 2,
     rewardXp: 50,
     target: 5,
-    getProgress: (stats) => stats.levelsCompleted,
+    getProgress: (stats) => stats.mathLevelsCompleted,
   },
   {
-    id: 'loop-master',
-    title: 'Loop Master',
-    description: 'Complete 5 loop challenges.',
-    icon: '🔁',
-    rewardXp: 75,
+    id: 'word-wizard',
+    category: 'learning',
+    title: 'Word Wizard',
+    description: 'Complete 5 English activities.',
+    icon: '🔤',
+    rewardStars: 3,
+    rewardXp: 50,
     target: 5,
-    getProgress: (stats) => stats.loopChallengesCompleted,
+    getProgress: (stats) => stats.wordLevelsCompleted,
   },
   {
-    id: 'perfect-coder',
-    title: 'Perfect Coder',
-    description: 'Complete a level without using a hint.',
-    icon: '💯',
-    rewardXp: 100,
-    target: 1,
-    getProgress: (stats) => (stats.hasPerfectSolve ? 1 : 0),
+    id: 'world-traveler',
+    category: 'exploring',
+    title: 'World Traveler',
+    description: 'Visit 3 WonderPuff worlds.',
+    icon: '🌈',
+    rewardStars: 3,
+    rewardXp: 60,
+    target: 3,
+    getProgress: (stats) => stats.worldsExploredCount,
+  },
+  {
+    id: 'puzzle-star',
+    category: 'puzzle',
+    title: 'Puzzle Star',
+    description: 'Complete 5 puzzle activities.',
+    icon: '🧩',
+    rewardStars: 2,
+    rewardXp: 50,
+    target: 5,
+    getProgress: (stats) => stats.puzzleLevelsCompleted,
   },
   {
     id: 'pips-best-friend',
+    category: 'special',
     title: "Pip's Best Friend",
-    description: 'Complete 10 levels.',
+    description: 'Complete 10 activities with Pip.',
     icon: '🐰',
+    rewardStars: 3,
     rewardXp: 100,
     target: 10,
     getProgress: (stats) => stats.levelsCompleted,
   },
   {
-    id: 'code-warrior',
-    title: 'Code Warrior',
-    description: 'Reach Level 10.',
-    icon: '👑',
-    rewardXp: 200,
-    target: 10,
-    getProgress: (stats) => stats.level,
-  },
-  {
-    id: 'star-collector',
-    title: 'Star Collector',
-    description: 'Earn 10 stars.',
-    icon: '🌟',
-    rewardXp: 100,
-    target: 10,
-    getProgress: (stats) => stats.totalStars,
-  },
-  {
-    id: 'treasure-hunter',
-    title: 'Treasure Hunter',
-    description: 'Collect 500 coins.',
-    icon: '💎',
-    rewardXp: 100,
-    target: 500,
-    getProgress: (stats) => stats.totalCoinsEarned,
-  },
-  {
-    id: 'debugger',
-    title: 'Debugger',
-    description: 'Defeat NullBug in Bug Kingdom.',
-    icon: '🏆',
-    rewardXp: 100,
+    id: 'creative-spark',
+    category: 'creativity',
+    title: 'Creative Spark',
+    description: 'Complete 1 Creative Corner activity.',
+    icon: '🎨',
+    rewardStars: 2,
+    rewardXp: 40,
     target: 1,
-    getProgress: (stats) => stats.bossesDefeated,
+    getProgress: (stats) => stats.creativeLevelsCompleted,
+  },
+  {
+    id: 'super-learner',
+    category: 'special',
+    title: 'Super Learner',
+    description: 'Try 3 different subjects.',
+    icon: '🏆',
+    rewardStars: 5,
+    rewardXp: 100,
+    target: 3,
+    getProgress: (stats) => stats.worldsExploredCount,
   },
 ];
 
@@ -105,6 +121,30 @@ export function computePlayerStats({ profile, progress = {}, bossProgress = {} }
     (p) => Number(p.levelId) >= 6 && Number(p.levelId) <= 10
   ).length;
 
+  const isDone = (id) => Boolean(progress[id]?.completed);
+  const countRange = (minId, maxId) =>
+    completedEntries.filter(
+      (p) => Number(p.levelId) >= minId && Number(p.levelId) <= maxId
+    ).length;
+
+  const mathLevelsCompleted = countRange(1, 5);
+  const wordLevelsCompleted = countRange(6, 10);
+  const wonderLevelsCompleted = countRange(11, 15);
+  const puzzleLevelsCompleted = countRange(16, 20);
+  const creativeLevelsCompleted = countRange(21, 25);
+
+  const mathCountingObjects = isDone(1) ? 10 : 0;
+  const mathAdditionDone = (isDone(1) ? 1 : 0) + (isDone(3) ? 1 : 0);
+  const patternPuzzlesCompleted =
+    (isDone(5) ? 1 : 0) + (isDone(24) ? 1 : 0) + (isDone(20) ? 1 : 0);
+  const worldsExploredCount = [
+    mathLevelsCompleted > 0,
+    wordLevelsCompleted > 0,
+    wonderLevelsCompleted > 0,
+    puzzleLevelsCompleted > 0,
+    creativeLevelsCompleted > 0,
+  ].filter(Boolean).length;
+
   const level = profile?.level ?? 1;
   const currentCoins = profile?.coins ?? 0;
   const totalCoinsEarned = Math.max(
@@ -123,6 +163,15 @@ export function computePlayerStats({ profile, progress = {}, bossProgress = {} }
     hintsUsed,
     hasPerfectSolve,
     loopChallengesCompleted,
+    mathLevelsCompleted,
+    wordLevelsCompleted,
+    wonderLevelsCompleted,
+    puzzleLevelsCompleted,
+    creativeLevelsCompleted,
+    mathCountingObjects,
+    mathAdditionDone,
+    patternPuzzlesCompleted,
+    worldsExploredCount,
     level,
     totalCoinsEarned,
     currentStreak,
@@ -176,15 +225,17 @@ export function resolveAchievements({
 export function formatWorldLabel(worldId) {
   switch (worldId) {
     case 'loop-lake':
-      return '🌊 Loop Lake';
+      return '🌳 Word Woods';
     case 'function-forest':
-      return '🌲 Function Forest';
+      return '🌱 Wonder World';
     case 'algorithm-castle':
-      return '🏰 Algorithm Castle';
+      return '🧩 Puzzle Island';
     case 'bug-boss-arena':
-      return '👾 Bug Boss Arena';
+      return '🎨 Creative Corner';
+    case 'magic-code-lab':
+      return '💻 Magic Code Lab';
     case 'logic-garden':
     default:
-      return '🌸 Logic Garden';
+      return '🌸 Math Valley';
   }
 }

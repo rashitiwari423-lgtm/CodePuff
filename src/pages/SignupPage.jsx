@@ -7,10 +7,11 @@ import AuthField from '../components/auth/AuthField';
 import { STARTER_CHARACTERS } from '../components/auth/StarterCharacterIcons';
 import GameButton from '../components/common/GameButton';
 import { mapFirebaseAuthError, useAuth } from '../context/AuthContext';
+import { isValidThemeId } from '../themes/themesConfig';
 
 export default function SignupPage() {
   const navigate = useNavigate();
-  const { isAuthenticated, authLoading, signup } = useAuth();
+  const { isAuthenticated, authLoading, profile, signup } = useAuth();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -21,10 +22,12 @@ export default function SignupPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && isAuthenticated && !isSubmitting) {
-      navigate('/map', { replace: true });
+    if (!authLoading && isAuthenticated && !isSubmitting && profile) {
+      navigate(isValidThemeId(profile.theme) ? '/' : '/choose-theme', {
+        replace: true,
+      });
     }
-  }, [authLoading, isAuthenticated, isSubmitting, navigate]);
+  }, [authLoading, isAuthenticated, isSubmitting, profile, navigate]);
 
   const selectedCharacter =
     STARTER_CHARACTERS.find((c) => c.id === selectedCharacterId) ??
@@ -56,13 +59,16 @@ export default function SignupPage() {
 
     setIsSubmitting(true);
     try {
-      await signup({
+      const createdProfile = await signup({
         name,
         email,
         password,
         character: selectedCharacterId,
       });
-      navigate('/map');
+      navigate(
+        isValidThemeId(createdProfile?.theme) ? '/' : '/choose-theme',
+        { replace: true }
+      );
     } catch (err) {
       setError(mapFirebaseAuthError(err));
     } finally {

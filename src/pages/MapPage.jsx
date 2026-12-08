@@ -1,17 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Lock, Star, Check } from 'lucide-react';
-import pufflandSky from '../assets/puffland-sky.jpg';
 import MinimalNavHeader from '../components/layout/MinimalNavHeader';
 import MapPathLayer from '../components/map/MapPathLayer';
 import WorldNode from '../components/map/WorldNode';
 import PipExplorer from '../components/map/PipExplorer';
 import WorldPreviewCard from '../components/map/WorldPreviewCard';
 import { WorldArtById } from '../components/map/WorldIslandArt';
-import {
-  StarSparkleIcon,
-  TinyCloudIcon,
-} from '../components/common/GameIcon';
+import ThemeBackdrop from '../components/themes/ThemeBackdrop';
 import {
   INITIAL_WORLDS,
   resolveWorldsWithProgress,
@@ -48,6 +44,14 @@ export default function MapPage() {
 
   const { worlds } = useMemo(() => {
     const withLiveProgress = INITIAL_WORLDS.map((w) => {
+      if (w.isOptional || !w.totalLevels) {
+        return {
+          ...w,
+          completedLevels: 0,
+          starsEarned: 0,
+          nextPlayableLevel: 1,
+        };
+      }
       const startId = w.startLevelId || 1;
       const worldLevelIds = Array.from(
         { length: w.totalLevels },
@@ -91,50 +95,27 @@ export default function MapPage() {
     worlds[0];
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden bg-[#F7ECFC] text-[#45315D]">
-      {/* Full-bleed Pastel Fantasy Sky Backdrop */}
-      <img
-        src={pufflandSky}
-        alt="Puffland pastel sky, cherry blossoms, and distant lavender hills"
-        className="pointer-events-none fixed inset-0 h-full w-full object-cover object-center select-none"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#F5EAFC]/38 via-transparent to-[#F6E9FA]/45"
-      />
-
-      {/* Ambient Clouds & Twinkling Sparkles */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 hidden overflow-hidden sm:block"
-      >
-        <TinyCloudIcon className="animate-puff-cloud absolute top-[12%] left-[20%] w-20 opacity-80" />
-        <TinyCloudIcon className="animate-puff-cloud absolute top-[14%] right-[24%] w-16 opacity-75" />
-        <StarSparkleIcon className="animate-puff-twinkle absolute top-[16%] left-[37%] h-4 w-4 opacity-85" />
-        <StarSparkleIcon
-          className="animate-puff-twinkle absolute top-[19%] right-[34%] h-5 w-5 opacity-80"
-          fill="#CFEFFF"
-          stroke="#36629B"
-        />
-      </div>
+    <div className="wp-themed-page-bg relative flex min-h-screen w-full flex-col overflow-x-hidden bg-[#F7ECFC] text-[#45315D]">
+      {/* Full-bleed Active Theme Backdrop */}
+      <ThemeBackdrop variant="map" />
 
       {/* Same Light Floating Pill Header as Home */}
       <MinimalNavHeader pathname={pathname} />
 
       <main className="relative z-20 mx-auto flex w-full max-w-[1380px] flex-1 flex-col px-4 pb-5 sm:px-6">
-        {/* Explore Puffland Header */}
+        {/* Explore WonderPuff Header */}
         <div className="flex flex-col items-center pt-3 pb-2 text-center">
           <h1 className="flex items-center gap-2 font-[var(--font-display)] text-3xl font-extrabold tracking-tight text-[#45315D] drop-shadow-[0_2px_0_rgba(255,255,255,0.85)] sm:text-4xl">
             <span aria-hidden="true" className="text-xl text-[#F5B731] sm:text-2xl">
               ✨
             </span>
-            <span>Explore Puffland</span>
+            <span>Explore WonderPuff</span>
             <span aria-hidden="true" className="text-xl text-[#F5B731] sm:text-2xl">
               ✨
             </span>
           </h1>
           <p className="mt-1.5 rounded-full border-2 border-[#E9D7C2] bg-[#FFFDF8]/95 px-5 py-1 text-xs font-extrabold text-[#5B3E82] shadow-[0_6px_16px_-6px_rgba(91,62,130,0.22)] sm:text-[13px]">
-            Choose a world and continue your coding journey!
+            Choose a world and begin your learning adventure! ✨
           </p>
         </div>
 
@@ -144,19 +125,21 @@ export default function MapPage() {
             <div className="relative hidden min-h-[540px] flex-1 md:block lg:min-h-[580px]">
               <MapPathLayer />
 
-              {worlds.map((world) => {
-                const cfg = WORLD_POSITIONS[world.id];
-                return (
-                  <WorldNode
-                    key={world.id}
-                    world={world}
-                    isSelected={world.id === selectedWorld.id}
-                    onSelect={setSelectedWorldId}
-                    positionClass={cfg.pos}
-                    floatDelay={cfg.delay}
-                  />
-                );
-              })}
+              {worlds
+                .filter((world) => Boolean(WORLD_POSITIONS[world.id]))
+                .map((world) => {
+                  const cfg = WORLD_POSITIONS[world.id];
+                  return (
+                    <WorldNode
+                      key={world.id}
+                      world={world}
+                      isSelected={world.id === selectedWorld.id}
+                      onSelect={setSelectedWorldId}
+                      positionClass={cfg.pos}
+                      floatDelay={cfg.delay}
+                    />
+                  );
+                })}
 
               {/* Pip Companion standing naturally in lower-left */}
               <div className="absolute bottom-1 left-2 z-30 xl:bottom-2 xl:left-4">
@@ -180,7 +163,11 @@ export default function MapPage() {
                     type="button"
                     disabled={isLocked}
                     onClick={() => {
-                      if (!isLocked) setSelectedWorldId(world.id);
+                      if (world.route) {
+                        navigate(world.route);
+                      } else if (!isLocked) {
+                        setSelectedWorldId(world.id);
+                      }
                     }}
                     className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition-all ${
                       isLocked
@@ -208,9 +195,15 @@ export default function MapPage() {
                         {world.name}
                       </p>
                       <p className="text-[11px] font-bold text-[#9C4879]">
-                        Levels {startId}&ndash;{endId}
+                        {world.isOptional
+                          ? 'Simple Commands'
+                          : `Levels ${startId}–${endId}`}
                       </p>
-                      {isLocked ? (
+                      {world.isOptional ? (
+                        <p className="mt-0.5 text-[11px] font-extrabold text-[#6D4D9A]">
+                          💻 Optional Learning Lab
+                        </p>
+                      ) : isLocked ? (
                         <p className="mt-0.5 text-[11px] font-extrabold text-[#7A619B]">
                           🔒 {world.unlockRequirementText}
                         </p>
@@ -231,7 +224,9 @@ export default function MapPage() {
               <WorldPreviewCard
                 key={selectedWorld.id}
                 world={selectedWorld}
-                onEnterWorld={() => navigate(`/world/${selectedWorld.number}`)}
+                onEnterWorld={() =>
+                  navigate(selectedWorld.route || `/world/${selectedWorld.number}`)
+                }
               />
             </div>
           </div>

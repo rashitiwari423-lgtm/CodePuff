@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import pufflandSky from '../assets/puffland-sky.jpg';
 import MinimalNavHeader from '../components/layout/MinimalNavHeader';
 import WorldPathStage, { WORLD_THEMES } from '../components/world/WorldPathStage';
 import LevelDetailCard from '../components/world/LevelDetailCard';
-import { StarSparkleIcon, TinyCloudIcon } from '../components/common/GameIcon';
+import ThemeBackdrop from '../components/themes/ThemeBackdrop';
+import { useTheme } from '../context/ThemeContext';
 import { CENTRAL_LEVELS } from '../data/levels';
 import {
   INITIAL_WORLDS,
@@ -18,6 +18,7 @@ export default function WorldLevelsPage() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { progress, authLoading } = useAuth();
+  const { themeId } = useTheme();
 
   const { world, allWorlds } = useMemo(() => {
     const withLiveProgress = INITIAL_WORLDS.map((w) => {
@@ -75,10 +76,10 @@ export default function WorldLevelsPage() {
             reward: { xp: 50, coins: 20 },
           }));
 
-      // Determine highest unlocked level in this world from Firestore sequential completion
+      // Determine highest unlocked level independently within this world
       let highestId = startId;
       for (const lvl of list) {
-        if (lvl.id === 1 || progress[lvl.id - 1]?.completed) {
+        if (lvl.id === startId || progress[lvl.id - 1]?.completed) {
           highestId = lvl.id;
         } else {
           break;
@@ -89,7 +90,7 @@ export default function WorldLevelsPage() {
         const entry = progress[lvl.id] || {};
         const completed = Boolean(entry.completed);
         const unlocked =
-          world.unlocked && (lvl.id === 1 || Boolean(progress[lvl.id - 1]?.completed));
+          world.unlocked && (lvl.id === startId || Boolean(progress[lvl.id - 1]?.completed));
         const stars = completed
           ? Math.max(1, Math.min(3, Number(entry.stars ?? 1)))
           : 0;
@@ -138,6 +139,10 @@ export default function WorldLevelsPage() {
     setSelectedLevelId(highestUnlockedLevel);
   }, [world?.id, highestUnlockedLevel]);
 
+  if (worldId === '6' || worldId === 'magic-code-lab') {
+    return <Navigate to="/lab" replace />;
+  }
+
   if (!authLoading && (!world || !world.unlocked)) {
     return <Navigate to="/worlds" replace />;
   }
@@ -157,25 +162,12 @@ export default function WorldLevelsPage() {
 
   return (
     <div
-      className={`relative flex min-h-screen w-full flex-col overflow-x-hidden bg-gradient-to-b ${theme.pageBg} text-[#45315D]`}
+      className={`wp-themed-page-bg relative flex min-h-screen w-full flex-col overflow-x-hidden ${
+        themeId === 'bunny' ? `bg-gradient-to-b ${theme.pageBg}` : 'bg-[#F7ECFC]'
+      } text-[#45315D]`}
     >
-      {/* Subtle Pastel Fantasy Sky Layer */}
-      <img
-        src={pufflandSky}
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 h-full w-full object-cover object-center opacity-45 select-none"
-      />
-
-      {/* Ambient Clouds & Twinkles */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 hidden overflow-hidden sm:block"
-      >
-        <TinyCloudIcon className="animate-puff-cloud absolute top-[11%] left-[18%] w-20 opacity-75" />
-        <TinyCloudIcon className="animate-puff-cloud absolute top-[14%] right-[22%] w-16 opacity-70" />
-        <StarSparkleIcon className="animate-puff-twinkle absolute top-[18%] left-[38%] h-4 w-4 opacity-80" />
-      </div>
+      {/* Active Theme Backdrop */}
+      <ThemeBackdrop variant="world" />
 
       {/* Minimal Floating Header (Worlds icon highlighted cleanly) */}
       <MinimalNavHeader pathname={pathname} />

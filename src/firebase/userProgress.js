@@ -419,6 +419,15 @@ export async function updateUserProfileInfo({ uid, name, character }) {
 }
 
 /**
+ * Persists the user's selected global visual theme onto users/{uid}.
+ */
+export async function saveUserTheme({ uid, themeId }) {
+  const userRef = doc(db, 'users', uid);
+  await setDoc(userRef, { theme: themeId }, { merge: true });
+  return themeId;
+}
+
+/**
  * Atomically deducts coins from users/{uid} and records item ownership in
  * users/{uid}/inventory/{item.id}. Prevents double purchases & negative balance.
  */

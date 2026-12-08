@@ -77,32 +77,60 @@ export default function SolutionModal({
           </p>
         </div>
 
-        {/* 2. Solution Code (highlights active line during steps) */}
-        <div className="mt-3 rounded-2xl border-2 border-[#5A437C] bg-[#2F2442] p-3">
-          <h3 className="mb-2 font-[var(--font-display)] text-sm font-bold text-[#F5EAFF]">
-            2. 💻 Solution
-          </h3>
-          <div className="space-y-1 font-mono text-sm">
-            {solution.lines.map((line, idx) => {
-              const isHighlighted = currentStep.highlightLine === idx;
-              return (
-                <div
-                  key={idx}
-                  className={`flex items-center gap-3 rounded-lg px-2.5 py-1 transition-colors duration-200 ${
-                    isHighlighted
-                      ? 'bg-[#EC549D]/28 text-white ring-1 ring-[#FF9DCA]/60'
-                      : 'text-[#DCD0F2]'
-                  }`}
-                >
-                  <span className="w-4 text-right text-xs text-[#9B84BD] select-none">
-                    {idx + 1}
-                  </span>
-                  <code>{line}</code>
-                </div>
-              );
-            })}
+        {/* 2. Solution Guide (friendly visual card for math, code block for coding levels) */}
+        {mode === 'math' ? (
+          <div className="mt-3 rounded-2xl border-2 border-[#E6D8FA] bg-[#FAF6FF] p-3">
+            <h3 className="mb-2 font-[var(--font-display)] text-sm font-bold text-[#5B3E82]">
+              2. ✨ Answer Guide
+            </h3>
+            <div className="space-y-1.5 text-sm font-bold">
+              {solution.lines.map((line, idx) => {
+                const isHighlighted = currentStep.highlightLine === idx;
+                return (
+                  <div
+                    key={idx}
+                    className={`flex items-center gap-2.5 rounded-xl px-3 py-1.5 transition-colors duration-200 ${
+                      isHighlighted
+                        ? 'border border-[#F4B3D1] bg-[#FFE6F1] text-[#9A235C]'
+                        : 'bg-white text-[#45315D]'
+                    }`}
+                  >
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EFE5FF] text-xs font-extrabold text-[#5B3E82]">
+                      {idx + 1}
+                    </span>
+                    <span>{line}</span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="mt-3 rounded-2xl border-2 border-[#5A437C] bg-[#2F2442] p-3">
+            <h3 className="mb-2 font-[var(--font-display)] text-sm font-bold text-[#F5EAFF]">
+              2. 💻 Solution
+            </h3>
+            <div className="space-y-1 font-mono text-sm">
+              {solution.lines.map((line, idx) => {
+                const isHighlighted = currentStep.highlightLine === idx;
+                return (
+                  <div
+                    key={idx}
+                    className={`flex items-center gap-3 rounded-lg px-2.5 py-1 transition-colors duration-200 ${
+                      isHighlighted
+                        ? 'bg-[#EC549D]/28 text-white ring-1 ring-[#FF9DCA]/60'
+                        : 'text-[#DCD0F2]'
+                    }`}
+                  >
+                    <span className="w-4 text-right text-xs text-[#9B84BD] select-none">
+                      {idx + 1}
+                    </span>
+                    <code>{line}</code>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* 3. See It Work (Step 1, Step 2, Step 3 simple visual walkthrough) */}
         <div className="mt-3 rounded-2xl border-2 border-[#D7ECFC] bg-[#F2F9FF] p-3.5">
@@ -143,7 +171,7 @@ export default function SolutionModal({
           </div>
 
           {/* Mini Visual Action Strip: Pip hopping or Step-by-Step Code Execution */}
-          {mode === 'code' || mode === 'debug' ? (
+          {mode === 'code' || mode === 'debug' || mode === 'math' ? (
             <div className="mt-3 rounded-xl border border-[#C7E3FA] bg-[#FDF9FF] px-3.5 py-2.5 text-xs font-bold text-[#45315D]">
               <span className="mr-1.5 inline-block rounded-full bg-[#FFE6F1] px-2 py-0.5 text-[11px] font-extrabold text-[#B82D6F]">
                 {currentStep.label}

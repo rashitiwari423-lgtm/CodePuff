@@ -180,16 +180,6 @@ export default function LevelDetailCard({
           </GameButton>
         )}
 
-        {world.number === 5 && isWorldCompleted && (
-          <GameButton
-            variant="primary"
-            size="md"
-            onClick={() => navigate('/boss/nullbug')}
-            className="w-full py-2.5 text-sm"
-          >
-            <span>👾 Battle NullBug Boss</span>
-          </GameButton>
-        )}
       </div>
     </aside>
   );

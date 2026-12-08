@@ -3,12 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { Check, Compass, Lock } from 'lucide-react';
 import GameShell from '../components/layout/GameShell';
 import {
-  BlossomFlowerIcon,
   CoinIcon,
-  StarSparkleIcon,
   TinyBunnyIcon,
-  TinyCloudIcon,
 } from '../components/common/GameIcon';
+import ThemeBackdrop from '../components/themes/ThemeBackdrop';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useSound } from '../hooks/useSound';
@@ -20,10 +18,22 @@ const QUEST_TABS = [
 ];
 
 const QUEST_ICON_TONES = {
-  'complete-challenge-1': 'border-[#D9E7FD] bg-[#F1F6FF]',
-  'solve-loop-1': 'border-[#E2D6FA] bg-[#F6F1FF]',
-  'no-hint-challenge': 'border-[#F3DFAB] bg-[#FFF8E6]',
-  'earn-stars-3': 'border-[#F4D0E2] bg-[#FFF3F9]',
+  'daily-count-stars': 'border-[#F3DFAB] bg-[#FFF8E6]',
+  'daily-apple-addition': 'border-[#F4D0E2] bg-[#FFF3F9]',
+  'daily-word-explorer': 'border-[#D9E7FD] bg-[#F1F6FF]',
+  'daily-pattern-puzzle': 'border-[#E2D6FA] bg-[#F6F1FF]',
+  'daily-wonder-explorer': 'border-[#BBE49E] bg-[#F2FCEB]',
+  'daily-creative-spark': 'border-[#F4D0E2] bg-[#FFF3F9]',
+  'weekly-explore-worlds': 'border-[#D9E7FD] bg-[#F1F6FF]',
+  'weekly-learning-stars': 'border-[#F3DFAB] bg-[#FFF8E6]',
+  'weekly-puzzle-explorer': 'border-[#E2D6FA] bg-[#F6F1FF]',
+  'weekly-learning-adventure': 'border-[#D9E7FD] bg-[#F1F6FF]',
+  'weekly-pip-super-week': 'border-[#F4D0E2] bg-[#FFF3F9]',
+  'special-first-adventure': 'border-[#F3DFAB] bg-[#FFF8E6]',
+  'special-star-collector': 'border-[#F3DFAB] bg-[#FFF8E6]',
+  'special-world-explorer': 'border-[#D9E7FD] bg-[#F1F6FF]',
+  'special-super-learner': 'border-[#E2D6FA] bg-[#F6F1FF]',
+  'special-pips-best-friend': 'border-[#F4D0E2] bg-[#FFF3F9]',
 };
 
 export default function QuestsPage() {
@@ -86,26 +96,15 @@ export default function QuestsPage() {
   }
 
   const streakDays = dailyRewardState?.days || [];
+  const visibleQuests = quests.filter(
+    (q) => (q.category || 'daily') === activeTab
+  );
 
   return (
     <GameShell>
-      <div className="relative flex flex-1 flex-col overflow-x-hidden bg-[#F7ECFC]">
-        {/* Subtle Low-Opacity Fantasy Background Accents */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <TinyCloudIcon className="absolute top-8 left-[6%] w-20 opacity-40" />
-          <TinyCloudIcon className="absolute top-14 right-[8%] w-16 opacity-35" />
-          <StarSparkleIcon className="absolute top-36 left-[4%] h-4 w-4 opacity-45" />
-          <StarSparkleIcon
-            className="absolute top-64 right-[5%] h-4 w-4 opacity-40"
-            fill="#DCEEFF"
-            stroke="#5B7DB8"
-          />
-          <BlossomFlowerIcon className="absolute bottom-14 left-[5%] h-6 w-6 opacity-40" />
-          <BlossomFlowerIcon
-            className="absolute right-[6%] bottom-16 h-5 w-5 opacity-35"
-            petalColor="#E2D3FA"
-          />
-        </div>
+      <div className="wp-themed-page-bg relative flex flex-1 flex-col overflow-x-hidden bg-[#F7ECFC]">
+        {/* Active Theme Ambient Accents */}
+        <ThemeBackdrop variant="page" />
 
         <div className="relative z-10 mx-auto flex w-full max-w-[940px] flex-1 flex-col gap-5 px-4 py-6 sm:px-6">
           {/* Adventure Quest Journal Header */}
@@ -116,10 +115,10 @@ export default function QuestsPage() {
               </div>
               <div>
                 <h1 className="font-[var(--font-display)] text-2xl font-bold text-[#45315D] md:text-[1.75rem]">
-                  📜 Quests
+                  Quests
                 </h1>
                 <p className="text-xs font-semibold text-[#6F5893] md:text-sm">
-                  Complete quests, earn rewards and grow your coding power! ✨
+                  Complete fun learning quests and earn awesome rewards! ✨
                 </p>
               </div>
             </div>
@@ -127,11 +126,11 @@ export default function QuestsPage() {
             <button
               type="button"
               onClick={() => navigate(user ? '/map' : '/login')}
-              aria-label={user ? 'Explore Puffland World Map' : 'Log In to Track Quests'}
+              aria-label={user ? 'Explore WonderPuff World Map' : 'Log In to Track Quests'}
               className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-[#DDD0F4] bg-[#FAF6FF] px-4 py-2 font-[var(--font-display)] text-sm font-semibold text-[#5B3E82] shadow-2xs transition-colors hover:border-[#CBB6EE] hover:bg-[#F1E9FF]"
             >
               <Compass className="h-4 w-4 text-[#7D5AA6]" />
-              <span>{user ? '🗺️ Explore Puffland' : 'Log In to Track'}</span>
+              <span>{user ? '🌈 Explore WonderPuff' : 'Log In to Track'}</span>
             </button>
           </header>
 
@@ -170,9 +169,14 @@ export default function QuestsPage() {
               className="rounded-2xl border border-[#DFD1F5] bg-[#FFFDF9]/90 px-4 py-3 shadow-xs md:col-span-8"
             >
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-[var(--font-display)] text-sm font-bold text-[#45315D]">
-                  🔥 Daily Streak
-                </h2>
+                <div>
+                  <h2 className="font-[var(--font-display)] text-sm font-bold text-[#45315D]">
+                    🔥 Learning Streak
+                  </h2>
+                  <p className="text-[11px] font-semibold text-[#6F5893]">
+                    Keep exploring WonderPuff every day!
+                  </p>
+                </div>
                 <span className="text-[11px] font-bold text-[#7D639B]">
                   Day {dailyRewardState?.activeDay || 1} of 7
                 </span>
@@ -235,36 +239,44 @@ export default function QuestsPage() {
           {notice && (
             <div
               role="status"
-              className={`rounded-2xl border px-4 py-2.5 text-center font-[var(--font-display)] text-sm font-semibold shadow-2xs ${
+              className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-center font-[var(--font-display)] text-sm font-semibold shadow-2xs ${
                 notice.type === 'success'
                   ? 'border-[#A6DFB8] bg-[#EFFDF3] text-[#237443]'
                   : 'border-[#F2B8D4] bg-[#FFF0F7] text-[#B83978]'
               }`}
             >
-              {notice.text}
+              {notice.type === 'success' && (
+                <StarSparkleIcon className="animate-puff-twinkle h-4 w-4 shrink-0" />
+              )}
+              <span>{notice.text}</span>
+              {notice.type === 'success' && (
+                <span aria-hidden="true" className="text-base">
+                  🐰🎉
+                </span>
+              )}
             </div>
           )}
 
           {/* Active Tab Content */}
-          {activeTab !== 'daily' ? (
+          {visibleQuests.length === 0 ? (
             <div className="rounded-3xl border border-[#DFD1F5] bg-[#FFFDF9]/92 px-6 py-12 text-center shadow-xs">
               <p className="font-[var(--font-display)] text-lg font-bold text-[#45315D]">
                 More adventures coming soon! 🌸
               </p>
               <p className="mt-1 text-xs font-semibold text-[#7D639B]">
-                Check back in the Daily tab to complete today&apos;s coding missions!
+                Check back in the Daily tab to complete today&apos;s learning quests!
               </p>
             </div>
           ) : (
             <div className="space-y-3">
-              {quests.map((quest) => {
+              {visibleQuests.map((quest) => {
                 const iconTone =
                   QUEST_ICON_TONES[quest.id] || 'border-[#E5DAFA] bg-[#F8F3FF]';
 
                 return (
                   <article
                     key={quest.id}
-                    className={`flex flex-col justify-between gap-4 rounded-2xl border bg-[#FFFDF9]/94 p-4 shadow-[0_10px_24px_-10px_rgba(78,56,118,0.14)] backdrop-blur-xs transition-colors sm:flex-row sm:items-center md:px-5 ${
+                    className={`group flex flex-col justify-between gap-4 rounded-2xl border bg-[#FFFDF9]/94 p-4 shadow-[0_10px_24px_-10px_rgba(78,56,118,0.14)] backdrop-blur-xs transition-all duration-150 hover:-translate-y-0.5 sm:flex-row sm:items-center md:px-5 ${
                       quest.completed
                         ? 'border-[#CEB9F2]'
                         : 'border-[#E2D5F7]'
@@ -324,7 +336,7 @@ export default function QuestsPage() {
                       </div>
 
                       {quest.claimed ? (
-                        <span className="inline-flex items-center gap-1 rounded-xl border border-[#A6DFB8] bg-[#EFFDF3] px-3.5 py-1.5 font-[var(--font-display)] text-xs font-bold text-[#237443]">
+                        <span className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-[#A6DFB8] bg-[#EFFDF3] px-4 py-2 font-[var(--font-display)] text-xs font-bold text-[#237443]">
                           ✓ Claimed
                         </span>
                       ) : quest.canClaim ? (
@@ -332,7 +344,7 @@ export default function QuestsPage() {
                           type="button"
                           disabled={claimingId === quest.id}
                           onClick={() => handleClaim(quest)}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#FFAFD5]/60 bg-gradient-to-b from-[#F05FA4] to-[#D9438B] px-4 py-1.5 font-[var(--font-display)] text-xs font-semibold text-white shadow-[0_6px_14px_-4px_rgba(217,67,139,0.4)] transition-all duration-150 hover:from-[#F46AAE] hover:to-[#DE4B92] disabled:cursor-not-allowed disabled:opacity-60"
+                          className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#FFAFD5]/60 bg-gradient-to-b from-[#F05FA4] to-[#D9438B] px-4 py-2 font-[var(--font-display)] text-xs font-semibold text-white shadow-[0_6px_14px_-4px_rgba(217,67,139,0.4)] transition-all duration-150 hover:from-[#F46AAE] hover:to-[#DE4B92] active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           <span>
                             {claimingId === quest.id
@@ -343,10 +355,14 @@ export default function QuestsPage() {
                       ) : (
                         <button
                           type="button"
-                          disabled
-                          className="inline-flex cursor-not-allowed items-center rounded-xl border border-[#E5DAFA] bg-[#F7F3FD] px-3.5 py-1.5 font-[var(--font-display)] text-xs font-semibold text-[#8E79AD]"
+                          onClick={() =>
+                            navigate(user ? quest.targetRoute || '/map' : '/login')
+                          }
+                          className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#DDD0F4] bg-[#FAF6FF] px-4 py-2 font-[var(--font-display)] text-xs font-semibold text-[#5B3E82] shadow-2xs transition-colors hover:border-[#CBB6EE] hover:bg-[#EFE6FC] active:scale-95"
                         >
-                          Claim Reward
+                          <span>
+                            {quest.currentProgress > 0 ? '▶ Continue' : '▶ Play Now'}
+                          </span>
                         </button>
                       )}
                     </div>

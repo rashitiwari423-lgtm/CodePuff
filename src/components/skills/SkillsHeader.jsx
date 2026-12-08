@@ -1,6 +1,8 @@
 import React from 'react';
 import pufflandSky from '../../assets/puffland-sky.jpg';
 import { StarSparkleIcon } from '../common/GameIcon';
+import { useTheme } from '../../context/ThemeContext';
+import ThemeBackdrop from '../themes/ThemeBackdrop';
 
 function PipWithLaptop() {
   return (
@@ -45,18 +47,25 @@ function PipWithLaptop() {
 }
 
 export default function SkillsHeader() {
+  const { themeId } = useTheme();
   return (
     <section className="relative overflow-hidden border-b border-[#E5DAFA] bg-[#F7ECFC]">
-      <img
-        src={pufflandSky}
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-45 select-none"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#FFFDF9]/55 via-[#FFFDF9]/40 to-[#FFFDF9]/55"
-      />
+      {themeId === 'bunny' ? (
+        <>
+          <img
+            src={pufflandSky}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-45 select-none"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#FFFDF9]/55 via-[#FFFDF9]/40 to-[#FFFDF9]/55"
+          />
+        </>
+      ) : (
+        <ThemeBackdrop variant="page" />
+      )}
 
       <div className="relative z-10 mx-auto flex max-w-[1320px] flex-col items-center justify-center gap-3 px-4 py-3.5 sm:flex-row sm:gap-5 md:py-4">
         <PipWithLaptop />

@@ -1,6 +1,8 @@
 import React from 'react';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function PlayerStats({ stats }) {
+  const { theme } = useTheme();
   const items = [
     {
       id: 'levels',
@@ -45,7 +47,11 @@ export default function PlayerStats({ stats }) {
         {items.map((stat) => (
           <div
             key={stat.id}
-            className={`flex items-center gap-3 rounded-2xl border-2 p-3.5 shadow-xs ${stat.tone}`}
+            className={`flex items-center gap-3 rounded-2xl border-2 p-3.5 shadow-xs ${
+              theme.isDark
+                ? 'border-[#3E4C8E] bg-[#1A224B]'
+                : stat.tone
+            }`}
           >
             <span className="text-2xl select-none" aria-hidden="true">
               {stat.icon}

@@ -1,8 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
+import { isValidThemeId } from './themes/themesConfig';
 import HomePage from './pages/HomePage';
+import ThemeSelectionPage from './pages/ThemeSelectionPage';
 import MapPage from './pages/MapPage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
@@ -12,14 +15,16 @@ import SkillsPage from './pages/SkillsPage';
 import RoomPage from './pages/RoomPage';
 import ProfilePage from './pages/ProfilePage';
 import QuestsPage from './pages/QuestsPage';
+import BackpackPage from './pages/BackpackPage';
+import AchievementsPage from './pages/AchievementsPage';
 import BossBattlePage from './pages/BossBattlePage';
 import CodeLabPage from './pages/CodeLabPage';
 import AchievementUnlockPopup from './components/profile/AchievementUnlockPopup';
 import LoadingScreen from './components/common/LoadingScreen';
 import { TinyBunnyIcon } from './components/common/GameIcon';
 
-function ProtectedRoute({ children }) {
-  const { isAuthenticated, authLoading } = useAuth();
+function ProtectedRoute({ children, allowWithoutTheme = false }) {
+  const { isAuthenticated, authLoading, profile } = useAuth();
 
   if (authLoading) {
     return (
@@ -36,6 +41,10 @@ function ProtectedRoute({ children }) {
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (!allowWithoutTheme && profile && !isValidThemeId(profile.theme)) {
+    return <Navigate to="/choose-theme" replace />;
   }
 
   return children;
@@ -123,14 +132,24 @@ function AppBootGate({ children }) {
 export default function App() {
   return (
     <AuthProvider>
-      <ToastProvider>
-        <BrowserRouter>
-          <AppBootGate>
-            <GlobalAchievementToast />
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/signup" element={<SignupPage />} />
+      <ThemeProvider>
+        <ToastProvider>
+          <BrowserRouter>
+            <AppBootGate>
+              <GlobalAchievementToast />
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/signup" element={<SignupPage />} />
+                <Route
+                  path="/choose-theme"
+                  element={
+                    <ProtectedRoute allowWithoutTheme>
+                      <ThemeSelectionPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="/theme-selection" element={<Navigate to="/choose-theme" replace />} />
               <Route
                 path="/worlds"
                 element={
@@ -164,9 +183,9 @@ export default function App() {
                 }
               />
               <Route path="/quests" element={<QuestsPage />} />
-              <Route path="/backpack" element={<SkillsPage key="backpack" defaultTab="tree" />} />
+              <Route path="/backpack" element={<BackpackPage />} />
               <Route path="/skills" element={<SkillsPage key="skills" defaultTab="tree" />} />
-              <Route path="/achievements" element={<SkillsPage key="achievements" defaultTab="achievements" />} />
+              <Route path="/achievements" element={<AchievementsPage />} />
               <Route path="/lab" element={<CodeLabPage />} />
               <Route path="/room" element={<RoomPage key="room" defaultOpen={false} />} />
               <Route path="/shop" element={<RoomPage key="shop" defaultOpen />} />
@@ -187,11 +206,12 @@ export default function App() {
                 }
               />
               <Route path="/boss" element={<Navigate to="/boss/nullbug" replace />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </AppBootGate>
-        </BrowserRouter>
-      </ToastProvider>
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </AppBootGate>
+          </BrowserRouter>
+        </ToastProvider>
+      </ThemeProvider>
     </AuthProvider>
   );
 }

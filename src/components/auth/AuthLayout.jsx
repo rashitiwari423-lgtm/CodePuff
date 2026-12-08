@@ -12,7 +12,7 @@ export default function AuthLayout({ scenePanel, children }) {
   const navigate = useNavigate();
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#F9F1FE] text-[#45315D]">
+    <div className="wp-themed-page-bg relative flex min-h-screen flex-col overflow-x-hidden bg-[#F9F1FE] text-[#45315D]">
       {/* Subtle Pastel Sky & Clouds Backdrop */}
       <div
         aria-hidden="true"

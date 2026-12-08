@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./styles/themes.css";
 
 @theme {
   --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
@@ -13,7 +14,8 @@
   --color-puff-pink-500: #EC549D;
   --color-puff-pink-600: #D13D85;
 
-  --color-puff-lavender-50: #F6F1FF --color-puff-lavender-100: #ECE2FF;
+  --color-puff-lavender-50: #F6F1FF;
+  --color-puff-lavender-100: #ECE2FF;
   --color-puff-lavender-200: #DCCBFF;
   --color-puff-lavender-400: #A78BFA;
 
@@ -115,6 +117,192 @@
 
 .animate-puff-glow {
   animation: puff-glow-pulse 3.6s ease-in-out infinite;
+}
+
+@keyframes puff-pip-hop {
+  0% {
+    transform: translateY(0px) scale(1);
+  }
+  30% {
+    transform: translateY(-10px) scale(1.03);
+  }
+  65% {
+    transform: translateY(2px) scale(0.99);
+  }
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes puff-sparkle-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55) translateY(6px);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.12) translateY(-4px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9) translateY(-14px);
+  }
+}
+
+.animate-puff-pip-hop {
+  animation: puff-pip-hop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.animate-puff-sparkle-pop {
+  animation: puff-sparkle-pop 0.75s ease-out forwards;
+}
+
+@keyframes puff-item-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.75) translateY(8px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.07) translateY(-3px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes puff-plant-sway {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+
+.animate-puff-item-pop {
+  animation: puff-item-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.animate-puff-plant-sway {
+  transform-origin: bottom center;
+  animation: puff-plant-sway 4.4s ease-in-out infinite;
+}
+
+@keyframes puff-gentle-wiggle {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+
+@keyframes puff-basket-bounce {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.06) translateY(-3px);
+  }
+}
+
+.animate-puff-gentle-wiggle {
+  animation: puff-gentle-wiggle 0.42s ease-in-out;
+}
+
+.animate-puff-basket-bounce {
+  animation: puff-basket-bounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes puff-talking-bob {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.02);
+  }
+}
+
+.animate-puff-talking-bob {
+  animation: puff-talking-bob 0.45s ease-in-out infinite;
+}
+
+@keyframes puff-butterfly {
+  0%,
+  100% {
+    transform: translate(0px, 0px) rotate(-4deg);
+  }
+  25% {
+    transform: translate(12px, -8px) rotate(5deg);
+  }
+  50% {
+    transform: translate(24px, 2px) rotate(-3deg);
+  }
+  75% {
+    transform: translate(10px, -6px) rotate(4deg);
+  }
+}
+
+@keyframes puff-ear-bounce {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(4deg) translateY(-3px);
+  }
+}
+
+@keyframes puff-bush-shake {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-3deg) scale(1.03);
+  }
+  75% {
+    transform: rotate(3deg) scale(1.03);
+  }
+}
+
+.animate-puff-butterfly {
+  animation: puff-butterfly 6.5s ease-in-out infinite;
+}
+
+.animate-puff-ear-bounce {
+  transform-origin: center bottom;
+  animation: puff-ear-bounce 0.45s ease-in-out infinite;
+}
+
+.animate-puff-bush-shake {
+  animation: puff-bush-shake 0.55s ease-in-out 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-puff-float,
+  .animate-puff-float-slow,
+  .animate-puff-twinkle,
+  .animate-puff-cloud,
+  .animate-puff-glow,
+  .animate-puff-plant-sway,
+  .animate-puff-talking-bob,
+  .animate-puff-butterfly,
+  .animate-puff-ear-bounce {
+    animation: none !important;
+  }
 }
 
 /* Tactile game-card and button shadow helpers (solid/layered borders, not heavy 3D) */

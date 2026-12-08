@@ -150,6 +150,42 @@ class SoundManager {
         this.playTone(987.77, { delay: 0.18, duration: 0.12, gain: 0.05 });
         this.playTone(1318.5, { delay: 0.28, duration: 0.22, gain: 0.055 });
         break;
+      case 'sparkle':
+        this.playTone(987.77, { delay: 0, duration: 0.08, gain: 0.035 });
+        this.playTone(1318.5, { delay: 0.06, duration: 0.1, gain: 0.04 });
+        this.playTone(1567.98, { delay: 0.12, duration: 0.14, gain: 0.04 });
+        break;
+      case 'cat':
+        // Cute rising-falling "meow" tone
+        this.playTone(540, { delay: 0, duration: 0.14, gain: 0.045, endFreq: 760 });
+        this.playTone(740, { delay: 0.12, duration: 0.2, gain: 0.04, endFreq: 480 });
+        break;
+      case 'dog':
+        // Playful double "woof" bark
+        this.playTone(280, { delay: 0, duration: 0.09, gain: 0.05, type: 'triangle', endFreq: 190 });
+        this.playTone(310, { delay: 0.14, duration: 0.11, gain: 0.05, type: 'triangle', endFreq: 180 });
+        break;
+      case 'cow':
+        // Warm low "moo"
+        this.playTone(150, { delay: 0, duration: 0.36, gain: 0.045, type: 'triangle', endFreq: 125 });
+        break;
+      case 'sheep':
+        // Gentle double "baa"
+        this.playTone(330, { delay: 0, duration: 0.12, gain: 0.04, type: 'triangle', endFreq: 360 });
+        this.playTone(320, { delay: 0.14, duration: 0.18, gain: 0.04, type: 'triangle', endFreq: 290 });
+        break;
+      case 'frog':
+        // Cute pond "ribbit" chirp
+        this.playTone(210, { delay: 0, duration: 0.08, gain: 0.045, endFreq: 420 });
+        this.playTone(230, { delay: 0.12, duration: 0.1, gain: 0.045, endFreq: 480 });
+        break;
+      case 'plantGrow':
+        // Gentle rising chime as seed blooms into flower
+        this.playTone(440, { delay: 0, duration: 0.1, gain: 0.035 });
+        this.playTone(554.37, { delay: 0.09, duration: 0.1, gain: 0.04 });
+        this.playTone(659.25, { delay: 0.18, duration: 0.12, gain: 0.045 });
+        this.playTone(880, { delay: 0.27, duration: 0.18, gain: 0.05 });
+        break;
       default:
         break;
     }

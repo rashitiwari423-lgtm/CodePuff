@@ -8,7 +8,7 @@ import SoundToggleButton from '../common/SoundToggleButton';
 import { useAuth } from '../../context/AuthContext';
 
 export default function LevelTopBar({
-  worldName = 'Logic Garden',
+  worldName = 'Math Valley',
   worldEmoji = '🌸',
   worldNumber = 1,
   levelNumber = 1,

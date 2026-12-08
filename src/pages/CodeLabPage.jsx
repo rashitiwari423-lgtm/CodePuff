@@ -8,21 +8,83 @@ import { useSound } from '../hooks/useSound';
 
 const PRESETS = [
   {
-    id: 'hello',
-    label: '✨ Pip Says Hi',
-    code: `String name = "Pip";\nint stars = 5;\nSystem.out.println("Hi from " + name);\nSystem.out.println(stars + 3);`,
+    id: 'walk-jump',
+    label: '✨ Walk & Jump',
+    code: `MOVE\nMOVE\nJUMP`,
   },
   {
-    id: 'loop',
-    label: '🔄 Star Loop',
-    code: `int total = 0;\nfor (int i = 0; i < 4; i++) {\n    total = total + 2;\n}\nSystem.out.println(total);`,
+    id: 'repeat',
+    label: '🔄 Repeat Steps',
+    code: `REPEAT 3\n  MOVE\n  JUMP`,
   },
   {
-    id: 'func',
-    label: '🪄 Magic Spell',
-    code: `int doublePower(int n) {\n    return n * 2;\n}\nSystem.out.println(doublePower(7));`,
+    id: 'turn-explore',
+    label: '🌟 Turn & Explore',
+    code: `MOVE\nTURN\nMOVE\nJUMP`,
   },
 ];
+
+const COMMAND_OUTPUT = {
+  MOVE: '🐰 Pip moved forward 1 step!',
+  TURN: '↪️ Pip turned to face a new way!',
+  JUMP: '✨ Pip jumped up high!',
+};
+
+function runMagicLabCommands(raw) {
+  const lines = (raw || '')
+    .split('\n')
+    .map((line) => line.replace(/#.*$/, '').trimEnd())
+    .filter((line) => line.trim().length > 0);
+
+  if (lines.length === 0) {
+    return { ok: false, error: 'Try typing MOVE, TURN, JUMP, or REPEAT 2!' };
+  }
+
+  const outputs = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const trimmed = lines[i].trim();
+    const upper = trimmed.toUpperCase();
+
+    if (COMMAND_OUTPUT[upper]) {
+      outputs.push(COMMAND_OUTPUT[upper]);
+      continue;
+    }
+
+    const repeatMatch = upper.match(/^REPEAT\s+(\d+)$/);
+    if (repeatMatch) {
+      const count = Math.min(10, Math.max(1, Number(repeatMatch[1])));
+      const block = [];
+      let j = i + 1;
+      while (j < lines.length && /^\s+/.test(lines[j])) {
+        const inner = lines[j].trim().toUpperCase();
+        if (!COMMAND_OUTPUT[inner]) {
+          return {
+            ok: false,
+            error: `Inside REPEAT, use MOVE, TURN, or JUMP (found "${lines[j].trim()}").`,
+          };
+        }
+        block.push(inner);
+        j += 1;
+      }
+      if (block.length === 0) {
+        return {
+          ok: false,
+          error: 'Put indented MOVE, TURN, or JUMP steps right under REPEAT!',
+        };
+      }
+      outputs.push(`🔄 Repeating ${count} times:`);
+      for (let k = 0; k < count; k += 1) {
+        block.forEach((cmd) => outputs.push(`  ${COMMAND_OUTPUT[cmd]}`));
+      }
+      i = j - 1;
+      continue;
+    }
+
+    return { ok: false, fallback: true };
+  }
+
+  return { ok: true, outputs };
+}
 
 export default function CodeLabPage() {
   const { playSound } = useSound();
@@ -32,6 +94,20 @@ export default function CodeLabPage() {
 
   const handleRun = () => {
     playSound('click');
+    const simpleRes = runMagicLabCommands(code);
+    if (simpleRes.ok) {
+      playSound('correct');
+      setOutputs(simpleRes.outputs);
+      setErrorMsg('');
+      return;
+    }
+    if (!simpleRes.fallback) {
+      playSound('wrong');
+      setOutputs([]);
+      setErrorMsg(simpleRes.error);
+      return;
+    }
+
     const res = runBeginnerProgram(code);
     if (res.ok) {
       playSound('correct');
@@ -40,7 +116,7 @@ export default function CodeLabPage() {
     } else {
       playSound('wrong');
       setOutputs([]);
-      setErrorMsg(res.error || 'Check your syntax!');
+      setErrorMsg('Try simple commands: MOVE, TURN, JUMP, or REPEAT!');
     }
   };
 
@@ -50,10 +126,10 @@ export default function CodeLabPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-[var(--font-display)] text-2xl font-bold text-[#45315D]">
-              🧪 Code Lab
+              💻 Magic Code Lab
             </h1>
             <p className="text-xs font-bold text-[#7D639B] sm:text-sm">
-              Experiment safely with variables, loops, and functions!
+              Give Pip simple commands and solve magical challenges!
             </p>
           </div>
 
@@ -80,8 +156,8 @@ export default function CodeLabPage() {
             <CodeEditor
               code={code}
               onChange={setCode}
-              languageLabel="Java / Python"
-              ariaLabel="Code Lab editor"
+              languageLabel="MOVE • TURN • JUMP • REPEAT"
+              ariaLabel="Magic Code Lab commands"
             />
 
             <div className="mt-4 flex items-center justify-between gap-3">
@@ -100,16 +176,16 @@ export default function CodeLabPage() {
 
               <GameButton variant="primary" size="md" silent onClick={handleRun}>
                 <Play className="h-4 w-4 fill-current" />
-                <span>Run Code</span>
+                <span>Run Commands</span>
               </GameButton>
             </div>
           </div>
 
           <div className="flex flex-col rounded-[2rem] border-2 border-[#DFCEFA] bg-[#FFFDF9] p-5 shadow-sm lg:col-span-5">
             <h2 className="font-[var(--font-display)] text-base font-bold text-[#45315D]">
-              ✨ Lab Output
+              ✨ Pip&apos;s Magic Steps
             </h2>
-            <div className="mt-3 flex-1 rounded-2xl border border-[#EDE4FA] bg-[#FAF8FE] p-4 font-mono text-sm text-[#45315D]">
+            <div className="mt-3 flex-1 rounded-2xl border border-[#EDE4FA] bg-[#FAF6FF] p-4 font-mono text-sm text-[#45315D]">
               {errorMsg ? (
                 <p className="font-sans text-xs font-extrabold text-[#B82D6F]">
                   {errorMsg}
@@ -118,13 +194,13 @@ export default function CodeLabPage() {
                 <ul className="space-y-1.5">
                   {outputs.map((line, idx) => (
                     <li key={idx} className="rounded-lg bg-white px-2.5 py-1 shadow-2xs">
-                      &gt; {line}
+                      {line}
                     </li>
                   ))}
                 </ul>
               ) : (
                 <p className="font-sans text-xs font-bold text-[#8D74AE]">
-                  Click Run Code to see your output here!
+                  Click Run Commands to watch Pip follow your steps!
                 </p>
               )}
             </div>

@@ -1,7 +1,7 @@
 import React from 'react';
 
 export default function PipExplorer({ selectedWorld }) {
-  const worldName = selectedWorld?.name || 'Logic Garden';
+  const worldName = selectedWorld?.name || 'Math Valley';
   const worldEmoji = selectedWorld?.emoji || '🌸';
 
   return (
@@ -24,7 +24,7 @@ export default function PipExplorer({ selectedWorld }) {
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           className="h-auto w-[124px] drop-shadow-[0_10px_14px_rgba(69,49,93,0.2)] xl:w-[146px]"
-          aria-label={`Pip your coding companion beside ${worldName}`}
+          aria-label={`Pip your learning companion beside ${worldName}`}
         >
           {/* Soft Ground Shadow */}
           <ellipse cx="94" cy="172" rx="48" ry="8" fill="#45315D" opacity="0.2" />
@@ -131,7 +131,7 @@ export default function PipExplorer({ selectedWorld }) {
       {/* Nameplate */}
       <div className="-mt-1 inline-flex items-center gap-1.5 rounded-full border-2 border-[#E3D1FA] bg-[#FFF9F3]/95 px-2.5 py-0.5 text-[10px] font-extrabold text-[#5B3E82] shadow-xs">
         <span className="h-2 w-2 rounded-full bg-[#68D391]" aria-hidden="true" />
-        <span>Pip &bull; Your Coding Companion</span>
+        <span>Pip &bull; Your Learning Companion</span>
       </div>
     </div>
   );

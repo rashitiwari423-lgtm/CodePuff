@@ -39,7 +39,7 @@ export default function WorldPreviewCard({ world, onEnterWorld }) {
             World {world.number}
           </span>
           <span className="rounded-full border border-[#DFCEFA] bg-[#F5EEFF] px-2.5 py-0.5 text-[11px] font-bold text-[#6D4D9A]">
-            Levels {startId}&ndash;{endId}
+            {world.isOptional ? 'Optional Lab' : `Levels ${startId}–${endId}`}
           </span>
         </div>
       </div>
@@ -92,20 +92,9 @@ export default function WorldPreviewCard({ world, onEnterWorld }) {
 
       {/* Enter World Primary Action */}
       <div className="mt-4 flex flex-col gap-2">
-        {world.id === 'bug-boss-arena' && isCompleted && (
-          <GameButton
-            variant="primary"
-            size="md"
-            onClick={() => navigate('/boss/nullbug')}
-            className="w-full py-2.5 text-sm"
-          >
-            <span>👾 Battle NullBug Boss</span>
-          </GameButton>
-        )}
-
         {world.unlocked ? (
           <GameButton
-            variant={world.id === 'bug-boss-arena' && isCompleted ? 'secondary' : 'primary'}
+            variant="primary"
             size="md"
             onClick={() => onEnterWorld(world.id)}
             className="w-full py-3 text-base"

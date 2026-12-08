@@ -132,7 +132,7 @@ export function DailyRewardStripModal({
               🎁 Daily Reward
             </h2>
             <p className="text-xs font-bold text-[#6F578D] md:text-sm">
-              Come back every day for a little coding surprise!
+              Come back every day for a little learning surprise!
             </p>
           </div>
         </div>
@@ -298,7 +298,7 @@ export default function DailyRewardCard() {
           🎁 Daily Reward
         </h2>
         <p className="mt-0.5 text-[11px] font-semibold leading-snug text-[#6F578D]">
-          Come back every day for a little coding surprise!
+          Come back every day for a little learning surprise!
         </p>
 
         {/* Compact 7-day horizontal strip preview */}

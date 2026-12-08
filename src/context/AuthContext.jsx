@@ -26,10 +26,12 @@ import {
   saveBossPhaseProgress,
   saveBossVictory,
   saveLevelCompletion,
+  saveUserTheme,
   syncRegeneratedHearts,
   syncUnlockedAchievements,
   updateUserProfileInfo,
 } from '../firebase/userProgress';
+import { DEFAULT_THEME_ID, isValidThemeId } from '../themes/themesConfig';
 import {
   computePlayerStats,
   resolveAchievements,
@@ -377,6 +379,14 @@ export function AuthProvider({ children }) {
     return updated;
   };
 
+  const updateUserTheme = async (themeId) => {
+    const nextTheme = isValidThemeId(themeId) ? themeId : DEFAULT_THEME_ID;
+    setProfile((prev) => (prev ? { ...prev, theme: nextTheme } : prev));
+    if (!user?.uid) return nextTheme;
+    await saveUserTheme({ uid: user.uid, themeId: nextTheme });
+    return nextTheme;
+  };
+
   // Heart regeneration countdown ticker (1 heart every 30 minutes)
   const rawHearts = profile?.hearts ?? MAX_HEARTS;
   const lastHeartUpdate = profile?.lastHeartUpdate ?? null;
@@ -568,6 +578,7 @@ export function AuthProvider({ children }) {
         claimAchievement,
         claimQuest,
         editProfile,
+        updateUserTheme,
         consumeHeart,
         claimDailyReward,
         recordBossPhase: async ({

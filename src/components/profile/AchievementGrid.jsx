@@ -16,7 +16,7 @@ export default function AchievementGrid({
             🏆 Achievements
           </h2>
           <p className="text-sm font-bold text-[#7D639B]">
-            Every little coding win counts! ✨
+            Every little learning win counts! ✨
           </p>
         </div>
 

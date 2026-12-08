@@ -248,7 +248,7 @@ function BossBattleInner({ bossId }) {
               {boss.name} Boss Locked
             </h1>
             <p className="mt-2 text-sm font-bold text-[#6E5693]">
-              Complete Level {boss.requiredLevelId} in Bug Kingdom first to unlock this battle!
+              Complete Level {boss.requiredLevelId} in Creative Corner first to unlock this battle!
             </p>
             <div className="mt-5 flex justify-center">
               <GameButton variant="primary" onClick={() => navigate(`/level/${boss.requiredLevelId}`)}>
@@ -274,11 +274,11 @@ function BossBattleInner({ bossId }) {
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#8E6AD0] bg-[#241542]/85 px-3.5 py-1 text-xs font-extrabold text-[#F5EAFF] transition-colors hover:bg-[#3A2263]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Bug Kingdom</span>
+            <span>Back to Creative Corner</span>
           </button>
 
           <span className="rounded-full border border-[#8E6AD0] bg-[#241542]/85 px-3.5 py-1 text-xs font-extrabold text-[#E5D4FF]">
-            {boss.badgeEmoji} Bug Kingdom &gt; Boss Battle
+            {boss.badgeEmoji} Creative Corner &gt; Boss Battle
           </span>
         </div>
 

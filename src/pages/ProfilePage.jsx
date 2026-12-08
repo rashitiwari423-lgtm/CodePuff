@@ -5,6 +5,7 @@ import ProfileHeader from '../components/profile/ProfileHeader';
 import PlayerStats from '../components/profile/PlayerStats';
 import AchievementGrid from '../components/profile/AchievementGrid';
 import EditProfileModal from '../components/profile/EditProfileModal';
+import ThemeSwitcherCard from '../components/profile/ThemeSwitcherCard';
 import { TinyBunnyIcon } from '../components/common/GameIcon';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -83,8 +84,8 @@ export default function ProfilePage() {
 
   return (
     <GameShell>
-      <div className="flex flex-1 flex-col bg-[#F7ECFC]">
-        <div className="mx-auto flex w-full max-w-[1380px] flex-1 flex-col gap-5 px-4 py-5 lg:px-6">
+      <div className="wp-themed-page-bg relative flex flex-1 flex-col bg-[#F7ECFC]">
+        <div className="relative z-10 mx-auto flex w-full max-w-[1380px] flex-1 flex-col gap-5 px-4 py-5 lg:px-6">
           <ProfileHeader
             profile={profile}
             onOpenEdit={() => setIsEditOpen(true)}
@@ -92,6 +93,8 @@ export default function ProfilePage() {
           />
 
           <PlayerStats stats={stats} />
+
+          <ThemeSwitcherCard />
 
           {claimNotice && (
             <div

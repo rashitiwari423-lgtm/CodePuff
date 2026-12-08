@@ -3,7 +3,7 @@ import { Check, Lock, Sparkles, Star } from 'lucide-react';
 
 export const WORLD_THEMES = {
   1: {
-    name: 'Logic Garden',
+    name: 'Math Valley',
     pageBg: 'from-[#FDE7F4] via-[#F4ECFE] to-[#E6F8EE]',
     skyTop: '#FCE4F2',
     skyBottom: '#ECE6FE',
@@ -18,7 +18,7 @@ export const WORLD_THEMES = {
     waterFoam: '#E4F7FF',
     foliageMain: '#FF9FCE',
     foliageLight: '#FFC9E4',
-    portalRune: '</>',
+    portalRune: '123',
     portalGlow: '#C084FC',
     badgeClass: 'border-[#F4B3D1] bg-[#FFE3F0] text-[#B82D6F]',
     cardBorder: 'border-[#F2BDD8]',
@@ -26,7 +26,7 @@ export const WORLD_THEMES = {
     accentHex: '#EC549D',
   },
   2: {
-    name: 'Loop Lake',
+    name: 'Word Woods',
     pageBg: 'from-[#E2F3FF] via-[#EAF0FF] to-[#DFF7F0]',
     skyTop: '#DBF0FF',
     skyBottom: '#EAEBFF',
@@ -41,7 +41,7 @@ export const WORLD_THEMES = {
     waterFoam: '#DFF5FF',
     foliageMain: '#84D9C7',
     foliageLight: '#BCEEE3',
-    portalRune: '↻',
+    portalRune: 'ABC',
     portalGlow: '#60A5FA',
     badgeClass: 'border-[#A8D5FA] bg-[#E6F4FF] text-[#225C9C]',
     cardBorder: 'border-[#B6D9FA]',
@@ -49,7 +49,7 @@ export const WORLD_THEMES = {
     accentHex: '#3B82F6',
   },
   3: {
-    name: 'Function Forest',
+    name: 'Wonder World',
     pageBg: 'from-[#ECE6FF] via-[#EBF5FF] to-[#E0F5E8]',
     skyTop: '#EAE3FF',
     skyBottom: '#E3F3EE',
@@ -64,7 +64,7 @@ export const WORLD_THEMES = {
     waterFoam: '#E2F5FD',
     foliageMain: '#9783E8',
     foliageLight: '#C5B8FA',
-    portalRune: 'f()',
+    portalRune: '🌱',
     portalGlow: '#34D399',
     badgeClass: 'border-[#9AE0B7] bg-[#E8FAEF] text-[#1E7545]',
     cardBorder: 'border-[#B8E5C8]',
@@ -72,7 +72,7 @@ export const WORLD_THEMES = {
     accentHex: '#279E61',
   },
   4: {
-    name: 'Algorithm Castle',
+    name: 'Puzzle Island',
     pageBg: 'from-[#F9E7FF] via-[#EFE6FF] to-[#FFF2DF]',
     skyTop: '#F9E3FF',
     skyBottom: '#FFF0DF',
@@ -87,7 +87,7 @@ export const WORLD_THEMES = {
     waterFoam: '#EBF5FF',
     foliageMain: '#F6B8D6',
     foliageLight: '#FFDCEB',
-    portalRune: '★',
+    portalRune: '🧩',
     portalGlow: '#A855F7',
     badgeClass: 'border-[#D5B6FB] bg-[#F3E9FF] text-[#6636A8]',
     cardBorder: 'border-[#D9C0FB]',
@@ -95,7 +95,7 @@ export const WORLD_THEMES = {
     accentHex: '#7C4CE8',
   },
   5: {
-    name: 'Bug Kingdom',
+    name: 'Creative Corner',
     pageBg: 'from-[#E9D9FF] via-[#E2D6F9] to-[#EDE2FC]',
     skyTop: '#E5D3FF',
     skyBottom: '#EFE2FF',
@@ -110,7 +110,7 @@ export const WORLD_THEMES = {
     waterFoam: '#EFE7FF',
     foliageMain: '#C78BFF',
     foliageLight: '#E3BFFF',
-    portalRune: '👾',
+    portalRune: '🎨',
     portalGlow: '#D946EF',
     badgeClass: 'border-[#D5AEFA] bg-[#F2E5FF] text-[#6A2CA8]',
     cardBorder: 'border-[#CFAFF8]',
@@ -149,7 +149,7 @@ function PipPathCompanion({ world, currentLevel, completedCount }) {
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           className="h-auto w-[112px] drop-shadow-[0_10px_14px_rgba(69,49,93,0.2)] sm:w-[128px] xl:w-[144px]"
-          aria-label="Pip coding companion cheering you on"
+          aria-label="Pip companion cheering you on"
         >
           <ellipse cx="96" cy="168" rx="48" ry="8" fill="#45315D" opacity="0.18" />
 
@@ -267,7 +267,10 @@ export default function WorldPathStage({
       className={`relative overflow-hidden rounded-[2rem] border-3 ${theme.cardBorder} bg-[#FFFDF9]/90 shadow-[0_18px_42px_-12px_rgba(69,49,93,0.25)]`}
     >
       {/* Desktop & Tablet Winding Fantasy World Canvas */}
-      <div className="relative hidden min-h-[470px] w-full sm:block lg:min-h-[535px]">
+      <div
+        data-theme-isolated="true"
+        className="relative hidden min-h-[470px] w-full sm:block lg:min-h-[535px]"
+      >
         {/* Illustrated Dynamic World Environment SVG */}
         <svg
           viewBox="0 0 920 520"

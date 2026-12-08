@@ -84,7 +84,7 @@ export default function WorldNode({
         <div
           className={`-mt-2.5 flex min-w-[162px] flex-col items-center rounded-2xl border-2 px-4 py-1.5 text-center shadow-[0_8px_18px_-4px_rgba(69,49,93,0.2)] transition-colors ${
             isLocked
-              ? 'border-[#DFCEF7] bg-[#FBF7FF]/92'
+              ? 'border-[#DFCEF7] bg-[#FAF6FF]/92'
               : isSelected
                 ? 'border-[#EC549D] bg-[#FFF2F8] ring-3 ring-[#EC549D]/20'
                 : 'border-[#E1CEF7] bg-[#FFFDF9]/96 group-hover:border-[#C7A6F5]'

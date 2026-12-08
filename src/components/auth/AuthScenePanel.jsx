@@ -213,7 +213,7 @@ export default function AuthScenePanel({
       {/* Bottom Companion Label */}
       <div className="relative z-10 inline-flex items-center gap-1.5 rounded-full border-2 border-[#E3D1FA] bg-[#FFF9F3] px-3.5 py-1 text-xs font-extrabold text-[#5B3E82] shadow-xs">
         <span className="h-2 w-2 rounded-full bg-[#68D391]" aria-hidden="true" />
-        <span>Pip &bull; Your Coding Companion</span>
+        <span>Pip &bull; Your Learning Companion</span>
       </div>
     </div>
   );

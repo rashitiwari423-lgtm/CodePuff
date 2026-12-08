@@ -3,11 +3,11 @@ import { soundManager } from '../../utils/soundManager';
 
 const VARIANT_CLASSES = {
   primary:
-    'bg-[#EC549D] hover:bg-[#E24490] text-white border-2 border-[#FF9DCA] game-cta-primary',
+    'bg-[var(--theme-button)] hover:bg-[var(--theme-button-hover)] text-[var(--theme-button-text)] border-2 border-[var(--theme-button-border)] game-cta-primary',
   secondary:
-    'bg-[#FFF9F3] hover:bg-[#F6EEFF] text-[#5B3E82] border-2 border-[#DCCBFF] game-cta-secondary',
+    'bg-[var(--theme-secondary-btn-bg)] hover:bg-[var(--theme-secondary-btn-hover)] text-[var(--theme-secondary-btn-text)] border-2 border-[var(--theme-secondary-btn-border)] game-cta-secondary',
   ghost:
-    'bg-[#FFF3F8] hover:bg-[#FFE3F0] text-[#5B3E82] border-2 border-[#F5B4D2]',
+    'bg-[var(--theme-accent-soft)] hover:bg-[var(--theme-accent-soft-alt)] text-[var(--theme-text-secondary)] border-2 border-[var(--theme-accent-border)]',
 };
 
 const SIZE_CLASSES = {

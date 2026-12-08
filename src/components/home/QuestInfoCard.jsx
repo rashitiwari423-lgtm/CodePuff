@@ -124,7 +124,7 @@ export default function QuestInfoCard() {
               >
                 {puzzlesDone >= 3 && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
               </span>
-              <span>Solve 3 coding puzzles</span>
+              <span>Solve 3 fun puzzles</span>
             </span>
             <span className="tabular-nums text-[#8B73AB]">{puzzlesDone}/3</span>
           </li>
@@ -178,8 +178,12 @@ export default function QuestInfoCard() {
 
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#EAE0F8]">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#9B7CF6] to-[#EC549D] transition-all duration-300"
-            style={{ width: `${xpPercent}%` }}
+            className="h-full rounded-full transition-all duration-300"
+            style={{
+              width: `${xpPercent}%`,
+              backgroundImage:
+                'linear-gradient(90deg, var(--theme-progress-from), var(--theme-progress-to))',
+            }}
           />
         </div>
 
