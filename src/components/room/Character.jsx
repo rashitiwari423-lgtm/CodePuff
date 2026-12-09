@@ -10,6 +10,7 @@ export default function Character({
   isReacting = false,
   reactionKey = 0,
   onClick,
+  sizeClass,
 }) {
   const headItem = equippedItems?.head || null;
   const faceItem = equippedItems?.face || null;
@@ -42,9 +43,11 @@ export default function Character({
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className={
-          petItem === 'bunny-friend'
-            ? 'h-auto w-[155px] drop-shadow-[0_6px_12px_rgba(69,49,93,0.16)] sm:w-[192px] lg:w-[210px]'
-            : 'h-auto w-[124px] drop-shadow-[0_6px_12px_rgba(69,49,93,0.16)] sm:w-[148px] lg:w-[162px]'
+          sizeClass
+            ? sizeClass
+            : petItem === 'bunny-friend'
+              ? 'h-auto w-[155px] drop-shadow-[0_6px_12px_rgba(69,49,93,0.16)] sm:w-[192px] lg:w-[210px]'
+              : 'h-auto w-[124px] drop-shadow-[0_6px_12px_rgba(69,49,93,0.16)] sm:w-[148px] lg:w-[162px]'
         }
       >
         {/* Floor Contact Shadows */}
@@ -210,10 +213,12 @@ export default function Character({
           <ellipse cx="118" cy="96" rx="7" ry="4.2" fill="#FFB3D1" opacity="0.82" />
 
           {/* Eyes */}
-          <circle cx="76" cy="86" r="4.2" fill="#45315D" />
-          <circle cx="74.5" cy="84.5" r="1.5" fill="#FFFFFF" />
-          <circle cx="108" cy="86" r="4.2" fill="#45315D" />
-          <circle cx="106.5" cy="84.5" r="1.5" fill="#FFFFFF" />
+          <g className="animate-puff-eye-blink">
+            <circle cx="76" cy="86" r="4.2" fill="#45315D" />
+            <circle cx="74.5" cy="84.5" r="1.5" fill="#FFFFFF" />
+            <circle cx="108" cy="86" r="4.2" fill="#45315D" />
+            <circle cx="106.5" cy="84.5" r="1.5" fill="#FFFFFF" />
+          </g>
 
           {/* Nose & Smile */}
           <ellipse cx="92" cy="94" rx="3" ry="2" fill="#F472B6" />

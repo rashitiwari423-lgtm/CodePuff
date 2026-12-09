@@ -97,7 +97,7 @@ export default function ProfileHeader({
             variant="secondary"
             size="sm"
             onClick={onOpenEdit}
-            className="px-4 py-2 text-sm"
+            className="min-h-[44px] px-4 py-2 text-sm"
           >
             <Pencil className="h-4 w-4" />
             <span>Edit Profile</span>
@@ -106,7 +106,7 @@ export default function ProfileHeader({
           <button
             type="button"
             onClick={onLogout}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#F4B3D1] bg-[#FFE6F1] px-4 py-2 font-[var(--font-display)] text-sm font-bold text-[#B82D6F] shadow-xs transition-colors hover:bg-[#FFD6E8]"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#F4B3D1] bg-[#FFE6F1] px-4 py-2 font-[var(--font-display)] text-sm font-bold text-[#B82D6F] shadow-xs transition-colors hover:bg-[#FFD6E8]"
           >
             <LogOut className="h-4 w-4" />
             <span>Log Out</span>

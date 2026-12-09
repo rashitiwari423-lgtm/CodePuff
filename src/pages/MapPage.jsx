@@ -1,236 +1,163 @@
-import React, { useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { Lock, Star, Check } from 'lucide-react';
-import MinimalNavHeader from '../components/layout/MinimalNavHeader';
-import MapPathLayer from '../components/map/MapPathLayer';
-import WorldNode from '../components/map/WorldNode';
-import PipExplorer from '../components/map/PipExplorer';
-import WorldPreviewCard from '../components/map/WorldPreviewCard';
-import { WorldArtById } from '../components/map/WorldIslandArt';
-import ThemeBackdrop from '../components/themes/ThemeBackdrop';
-import {
-  INITIAL_WORLDS,
-  resolveWorldsWithProgress,
-} from '../data/playerMock';
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ChevronRight, Phone } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
+import { useSound } from '../hooks/useSound';
+import { PDF_WORLDS } from '../data/curriculumData';
+import { BuddyCharacter, BuddyPortrait } from '../components/characters/BuddyCharacter';
+import PdfBottomNav from '../components/layout/PdfBottomNav';
+import PdfDesktopHeader from '../components/layout/PdfDesktopHeader';
 
-const WORLD_POSITIONS = {
-  'logic-garden': {
-    pos: 'left-[18%] top-[30%]',
-    delay: '0s',
-  },
-  'loop-lake': {
-    pos: 'left-[48%] top-[24%]',
-    delay: '0.8s',
-  },
-  'function-forest': {
-    pos: 'left-[80%] top-[32%]',
-    delay: '1.5s',
-  },
-  'algorithm-castle': {
-    pos: 'left-[37%] top-[71%]',
-    delay: '0.4s',
-  },
-  'bug-boss-arena': {
-    pos: 'left-[71%] top-[73%]',
-    delay: '1.1s',
-  },
-};
-
+/**
+ * Shared Worlds Hub:
+ * - Mobile (< 768px): Vertical world cards matching PDF design
+ * - Desktop (>= 768px): Spacious 3-column world grid + buddy call card
+ */
 export default function MapPage() {
-  const { pathname } = useLocation();
   const navigate = useNavigate();
   const { progress } = useAuth();
+  const { theme, activeBuddyId, activeBuddy } = useTheme();
+  const { playSound } = useSound();
 
-  const { worlds } = useMemo(() => {
-    const withLiveProgress = INITIAL_WORLDS.map((w) => {
-      if (w.isOptional || !w.totalLevels) {
-        return {
-          ...w,
-          completedLevels: 0,
-          starsEarned: 0,
-          nextPlayableLevel: 1,
-        };
-      }
-      const startId = w.startLevelId || 1;
-      const worldLevelIds = Array.from(
-        { length: w.totalLevels },
-        (_, i) => startId + i
-      );
-      const completedCount = worldLevelIds.filter(
-        (id) => progress[id]?.completed
-      ).length;
-      const starsTotal = worldLevelIds.reduce((sum, id) => {
-        const entry = progress[id];
-        if (!entry?.completed) return sum;
-        return sum + (entry.stars != null ? Number(entry.stars) : 1);
-      }, 0);
-
-      let worldNextLevel = startId;
-      for (const id of worldLevelIds) {
-        if (progress[id]?.completed) {
-          worldNextLevel = Math.min(startId + w.totalLevels - 1, id + 1);
-        } else {
-          break;
-        }
-      }
-
-      return {
-        ...w,
-        completedLevels: completedCount,
-        starsEarned: Math.min(w.maxStars, starsTotal),
-        nextPlayableLevel: worldNextLevel,
-      };
-    });
-
-    const resolved = resolveWorldsWithProgress(withLiveProgress);
-    return { worlds: resolved };
-  }, [progress]);
-
-  const [selectedWorldId, setSelectedWorldId] = useState('logic-garden');
-
-  const selectedWorld =
-    worlds.find((w) => w.id === selectedWorldId && w.unlocked) ??
-    worlds.find((w) => w.id === selectedWorldId) ??
-    worlds[0];
+  const pdf = theme.pdf || {};
+  const isSpace = theme.id === 'space';
+  const accentColor = pdf.accentColor || theme.colors.primary;
 
   return (
-    <div className="wp-themed-page-bg relative flex min-h-screen w-full flex-col overflow-x-hidden bg-[#F7ECFC] text-[#45315D]">
-      {/* Full-bleed Active Theme Backdrop */}
-      <ThemeBackdrop variant="map" />
+    <div
+      className="relative flex min-h-screen w-full flex-col overflow-x-hidden pb-24 transition-colors duration-300 md:pb-10"
+      style={{ backgroundColor: pdf.pageBg || theme.colors.background }}
+    >
+      <PdfDesktopHeader />
 
-      {/* Same Light Floating Pill Header as Home */}
-      <MinimalNavHeader pathname={pathname} />
+      <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-5 px-4 pt-5 md:max-w-[1180px] md:px-6 md:py-7">
+        <header className="flex items-center justify-between gap-3">
+          <div>
+            <h1
+              className="font-[var(--font-display)] text-2xl font-extrabold md:text-3xl"
+              style={{ color: isSpace ? '#FFFFFF' : '#231D3F' }}
+            >
+              Explore Worlds
+            </h1>
+            <p
+              className="text-sm font-bold md:text-base"
+              style={{ color: isSpace ? '#CBD5E1' : '#5E5278' }}
+            >
+              Tap any world to jump straight into learning!
+            </p>
+          </div>
+          <BuddyPortrait
+            buddyId={activeBuddyId}
+            mood="happy"
+            className="h-12 w-12 rounded-2xl ring-2 ring-white md:hidden"
+          />
+        </header>
 
-      <main className="relative z-20 mx-auto flex w-full max-w-[1380px] flex-1 flex-col px-4 pb-5 sm:px-6">
-        {/* Explore WonderPuff Header */}
-        <div className="flex flex-col items-center pt-3 pb-2 text-center">
-          <h1 className="flex items-center gap-2 font-[var(--font-display)] text-3xl font-extrabold tracking-tight text-[#45315D] drop-shadow-[0_2px_0_rgba(255,255,255,0.85)] sm:text-4xl">
-            <span aria-hidden="true" className="text-xl text-[#F5B731] sm:text-2xl">
-              ✨
-            </span>
-            <span>Explore WonderPuff</span>
-            <span aria-hidden="true" className="text-xl text-[#F5B731] sm:text-2xl">
-              ✨
-            </span>
-          </h1>
-          <p className="mt-1.5 rounded-full border-2 border-[#E9D7C2] bg-[#FFFDF8]/95 px-5 py-1 text-xs font-extrabold text-[#5B3E82] shadow-[0_6px_16px_-6px_rgba(91,62,130,0.22)] sm:text-[13px]">
-            Choose a world and begin your learning adventure! ✨
-          </p>
+        <div
+          data-theme-isolated="true"
+          className="grid grid-cols-1 gap-3.5 md:grid-cols-3 md:gap-6"
+        >
+          {PDF_WORLDS.map((world) => {
+            const doneCount = world.lessons.filter(
+              (l) => progress?.[l.progressKey]?.completed
+            ).length;
+            const total = world.lessons.length;
+            const pct = Math.round((doneCount / Math.max(1, total)) * 100);
+
+            return (
+              <button
+                key={world.id}
+                type="button"
+                onClick={() => {
+                  playSound('click');
+                  navigate(world.route);
+                }}
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-[1.75rem] bg-white p-4 text-left shadow-[0_10px_24px_-8px_rgba(30,27,75,0.14)] transition-transform duration-150 hover:-translate-y-1 active:scale-[0.98] md:flex-col md:items-stretch md:justify-between md:p-6"
+              >
+                <div className="min-w-0 flex-1">
+                  <span
+                    className="inline-block rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase"
+                    style={{
+                      backgroundColor: pdf.progressTrack || '#F3E8FF',
+                      color: accentColor,
+                    }}
+                  >
+                    Unit {world.unitNumber} &bull; {doneCount}/{total} done
+                  </span>
+                  <h2 className="mt-2 font-[var(--font-display)] text-xl font-extrabold text-[#231D3F] md:text-2xl">
+                    {world.name}
+                  </h2>
+                  <p className="mt-0.5 text-xs font-bold text-[#6E5C89] md:text-sm">
+                    {world.subtitle}
+                  </p>
+                  <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-[#EFE8FA]">
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{
+                        width: `${pct}%`,
+                        backgroundColor: accentColor,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end md:mt-5 md:justify-between">
+                  <span
+                    className="hidden font-[var(--font-display)] text-sm font-extrabold md:inline"
+                    style={{ color: accentColor }}
+                  >
+                    Open World
+                  </span>
+                  <span
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-xs"
+                    style={{ backgroundColor: accentColor }}
+                  >
+                    <ChevronRight className="h-6 w-6" strokeWidth={2.8} />
+                  </span>
+                </div>
+              </button>
+            );
+          })}
         </div>
 
-        {/* World Map Stage + Selected World Preview Panel */}
-        <div className="flex flex-1 flex-col gap-5 pt-2 lg:flex-row lg:items-center lg:gap-6">
-            {/* Desktop Spatial Floating Islands Stage */}
-            <div className="relative hidden min-h-[540px] flex-1 md:block lg:min-h-[580px]">
-              <MapPathLayer />
-
-              {worlds
-                .filter((world) => Boolean(WORLD_POSITIONS[world.id]))
-                .map((world) => {
-                  const cfg = WORLD_POSITIONS[world.id];
-                  return (
-                    <WorldNode
-                      key={world.id}
-                      world={world}
-                      isSelected={world.id === selectedWorld.id}
-                      onSelect={setSelectedWorldId}
-                      positionClass={cfg.pos}
-                      floatDelay={cfg.delay}
-                    />
-                  );
-                })}
-
-              {/* Pip Companion standing naturally in lower-left */}
-              <div className="absolute bottom-1 left-2 z-30 xl:bottom-2 xl:left-4">
-                <PipExplorer selectedWorld={selectedWorld} />
-              </div>
-            </div>
-
-            {/* Mobile / Small Viewport Responsive World List */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:hidden">
-              {worlds.map((world) => {
-                const isLocked = !world.unlocked;
-                const isCompleted =
-                  world.unlocked && world.completedLevels >= world.totalLevels;
-                const isSelected = world.id === selectedWorld.id;
-                const startId = world.startLevelId || 1;
-                const endId = startId + (world.totalLevels || 5) - 1;
-
-                return (
-                  <button
-                    key={world.id}
-                    type="button"
-                    disabled={isLocked}
-                    onClick={() => {
-                      if (world.route) {
-                        navigate(world.route);
-                      } else if (!isLocked) {
-                        setSelectedWorldId(world.id);
-                      }
-                    }}
-                    className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition-all ${
-                      isLocked
-                        ? 'cursor-default border-[#DFCEF7] bg-[#FAF6FF]/90 opacity-82'
-                        : isSelected
-                          ? 'cursor-pointer border-[#EC549D] bg-[#FFF5FA] ring-3 ring-[#EC549D]/20'
-                          : 'cursor-pointer border-[#E1CEF7] bg-[#FFFDF9]/95'
-                    }`}
-                  >
-                    <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-[#E6D8FA] bg-[#F5EEFF]">
-                      <WorldArtById worldId={world.id} className="h-14 w-auto" />
-                      {isLocked && (
-                        <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-white/45 text-[#5D4382]">
-                          <Lock className="h-4 w-4" />
-                        </span>
-                      )}
-                      {isCompleted && (
-                        <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#2EAE63] text-white">
-                          <Check className="h-3 w-3" strokeWidth={3} />
-                        </span>
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-[var(--font-display)] text-base font-bold text-[#45315D]">
-                        {world.name}
-                      </p>
-                      <p className="text-[11px] font-bold text-[#9C4879]">
-                        {world.isOptional
-                          ? 'Simple Commands'
-                          : `Levels ${startId}–${endId}`}
-                      </p>
-                      {world.isOptional ? (
-                        <p className="mt-0.5 text-[11px] font-extrabold text-[#6D4D9A]">
-                          💻 Optional Learning Lab
-                        </p>
-                      ) : isLocked ? (
-                        <p className="mt-0.5 text-[11px] font-extrabold text-[#7A619B]">
-                          🔒 {world.unlockRequirementText}
-                        </p>
-                      ) : (
-                        <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-extrabold text-[#8A540E]">
-                          <Star className="h-3.5 w-3.5 fill-[#FFD66B] text-[#C8841B]" />
-                          {world.starsEarned}/{world.maxStars} Stars
-                        </p>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Right Dock: Single Selected World Preview Panel */}
-            <div className="flex shrink-0 items-center justify-center lg:pr-1">
-              <WorldPreviewCard
-                key={selectedWorld.id}
-                world={selectedWorld}
-                onEnterWorld={() =>
-                  navigate(selectedWorld.route || `/world/${selectedWorld.number}`)
-                }
-              />
+        {/* Desktop Buddy Call Companion Banner */}
+        <div
+          data-theme-isolated="true"
+          className="hidden items-center justify-between gap-6 rounded-[2rem] bg-white px-7 py-5 shadow-[0_12px_28px_-10px_rgba(30,27,75,0.12)] md:flex"
+        >
+          <div className="flex items-center gap-5">
+            <BuddyCharacter
+              buddyId={activeBuddyId}
+              mood="happy"
+              className="h-auto w-24 shrink-0"
+            />
+            <div>
+              <h2 className="font-[var(--font-display)] text-xl font-extrabold text-[#231D3F]">
+                Want to practice speaking with {activeBuddy.name}?
+              </h2>
+              <p className="mt-0.5 text-sm font-bold text-[#6E5C89]">
+                Start a voice call and solve questions out loud together!
+              </p>
             </div>
           </div>
-      </main>
+
+          <button
+            type="button"
+            onClick={() => {
+              playSound('click');
+              navigate('/call');
+            }}
+            style={{ backgroundColor: accentColor }}
+            className="inline-flex min-h-[48px] shrink-0 cursor-pointer items-center gap-2 rounded-full px-6 py-2.5 font-[var(--font-display)] text-sm font-extrabold text-white shadow-md transition-transform hover:brightness-105 active:scale-95"
+          >
+            <Phone className="h-4 w-4" />
+            <span>Connect with {activeBuddy.name}</span>
+          </button>
+        </div>
+      </div>
+
+      <PdfBottomNav />
     </div>
   );
 }

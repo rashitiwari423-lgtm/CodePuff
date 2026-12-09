@@ -9,12 +9,14 @@ import {
   Home,
   Menu,
   ScrollText,
+  ShoppingBag,
   X,
 } from 'lucide-react';
 import BrandLogo from '../common/BrandLogo';
 import { CoinIcon, GemIcon, HeartIcon } from '../common/GameIcon';
 import ProfileAvatarMenu from '../common/ProfileAvatarMenu';
 import SoundToggleButton from '../common/SoundToggleButton';
+import MobileBottomNav from './MobileBottomNav';
 import { useAuth } from '../../context/AuthContext';
 import { PLAYER_STATE } from '../../data/playerMock';
 
@@ -22,8 +24,9 @@ const SIDEBAR_ITEMS = [
   { to: '/', label: 'Home', mobileLabel: 'Home', Icon: Home, match: (p) => p === '/' },
   { to: '/map', label: 'Worlds', mobileLabel: 'Worlds', Icon: Compass, match: (p) => p.startsWith('/map') || p.startsWith('/boss') },
   { to: '/quests', label: 'Quests', mobileLabel: 'Quests', Icon: ScrollText, match: (p) => p.startsWith('/quests') },
+  { to: '/shop', label: 'Shop', mobileLabel: 'Shop', Icon: ShoppingBag, match: (p) => p.startsWith('/shop') },
   { to: '/backpack', label: 'Backpack', mobileLabel: 'Pack', Icon: Backpack, match: (p) => p.startsWith('/backpack') || p.startsWith('/skills') || p.startsWith('/lab') },
-  { to: '/room', label: 'My Room', mobileLabel: 'Room', Icon: Armchair, match: (p) => p.startsWith('/room') || p.startsWith('/shop') },
+  { to: '/room', label: 'My Room', mobileLabel: 'Room', Icon: Armchair, match: (p) => p.startsWith('/room') },
   { to: '/achievements', label: 'Achievements', mobileLabel: 'Badges', Icon: Award, match: (p) => p.startsWith('/achievements') },
 ];
 
@@ -150,7 +153,7 @@ export default function GameShell({ children, transparentHud = false }) {
       )}
 
       {/* MAIN GAME CONTENT + COMPACT TOP-RIGHT HUD */}
-      <div className="relative flex min-w-0 flex-1 flex-col pb-16 md:pb-0">
+      <div className="relative flex min-w-0 flex-1 flex-col pb-20 md:pb-0">
         {/* Top Compact HUD Bar */}
         <header
           style={
@@ -167,13 +170,13 @@ export default function GameShell({ children, transparentHud = false }) {
               : 'border-b backdrop-blur-md'
           }`}
         >
-          {/* Tablet Sidebar Trigger + Mobile Brand */}
+          {/* Mobile & Tablet Sidebar Trigger + Mobile Brand */}
           <div className="flex items-center gap-2 lg:hidden">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open menu"
-              className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#DFD1F5] bg-[#FFFDF9]/92 text-[#5B3E82] shadow-2xs md:flex"
+              className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-[#DFD1F5] bg-[#FFFDF9]/92 text-[#5B3E82] shadow-2xs md:h-9 md:w-9 md:rounded-xl"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -233,29 +236,7 @@ export default function GameShell({ children, transparentHud = false }) {
       </div>
 
       {/* MOBILE BOTTOM NAVIGATION BAR */}
-      <nav
-        aria-label="Mobile bottom navigation"
-        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-[#DFCEFA] bg-[#FFFDF9]/96 px-1 py-1.5 backdrop-blur-md md:hidden"
-      >
-        {SIDEBAR_ITEMS.map((item) => {
-          const Icon = item.Icon;
-          const active = item.match(location.pathname);
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={`flex flex-col items-center gap-0.5 rounded-xl px-2 py-1 text-[10px] font-bold transition-colors ${
-                active
-                  ? 'bg-[#FFE6F1] text-[#B82D6F]'
-                  : 'text-[#6E5693] hover:bg-[#F5EEFF]'
-              }`}
-            >
-              <Icon className="h-4 w-4" strokeWidth={2.2} />
-              <span>{item.mobileLabel}</span>
-            </NavLink>
-          );
-        })}
-      </nav>
+      <MobileBottomNav />
     </div>
   );
 }

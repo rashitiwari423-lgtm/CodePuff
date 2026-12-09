@@ -102,7 +102,8 @@ export const ACHIEVEMENT_DEFINITIONS = [
  * Computes live player statistics from Firestore profile + progress + boss docs.
  */
 export function computePlayerStats({ profile, progress = {}, bossProgress = {} }) {
-  const progressEntries = Object.values(progress);
+  const safeProgress = progress || {};
+  const progressEntries = Object.values(safeProgress);
   const completedEntries = progressEntries.filter((p) => p?.completed);
 
   const levelsCompleted = completedEntries.length;
@@ -121,7 +122,7 @@ export function computePlayerStats({ profile, progress = {}, bossProgress = {} }
     (p) => Number(p.levelId) >= 6 && Number(p.levelId) <= 10
   ).length;
 
-  const isDone = (id) => Boolean(progress[id]?.completed);
+  const isDone = (id) => Boolean(safeProgress[id]?.completed);
   const countRange = (minId, maxId) =>
     completedEntries.filter(
       (p) => Number(p.levelId) >= minId && Number(p.levelId) <= maxId
@@ -189,10 +190,11 @@ export function resolveAchievements({
   bossProgress = {},
   savedAchievements = {},
 }) {
+  const safeSaved = savedAchievements || {};
   const stats = computePlayerStats({ profile, progress, bossProgress });
 
   return ACHIEVEMENT_DEFINITIONS.map((def) => {
-    const saved = savedAchievements[def.id] || {};
+    const saved = safeSaved[def.id] || {};
     const rawProgress = Math.max(0, def.getProgress(stats));
     const clampedProgress = Math.min(def.target, rawProgress);
     const conditionMet = rawProgress >= def.target;

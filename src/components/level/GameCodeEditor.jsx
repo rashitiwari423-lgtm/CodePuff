@@ -257,7 +257,7 @@ export default function GameCodeEditor({
               soundManager.play('click');
               onToggleHint();
             }}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 px-3.5 py-1.5 font-[var(--font-display)] text-xs font-bold shadow-xs transition-all duration-150 active:translate-y-0.5 sm:text-sm ${
+            className={`inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border-2 px-3.5 py-1.5 font-[var(--font-display)] text-xs font-bold shadow-xs transition-all duration-150 active:translate-y-0.5 sm:min-h-[38px] sm:text-sm ${
               showHint
                 ? 'border-[#E5B869] bg-[#FFF2CC] text-[#7A4E10]'
                 : 'border-[#E6D8FA] bg-[#FFFDF9] text-[#5B3E82] hover:bg-[#F5EEFF]'
@@ -272,7 +272,7 @@ export default function GameCodeEditor({
               soundManager.play('click');
               onOpenSolution();
             }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#D7ECFC] bg-[#F2F9FF] px-3.5 py-1.5 font-[var(--font-display)] text-xs font-bold text-[#36629B] shadow-xs transition-all duration-150 hover:bg-[#E4F3FF] active:translate-y-0.5 sm:text-sm"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#D7ECFC] bg-[#F2F9FF] px-3.5 py-1.5 font-[var(--font-display)] text-xs font-bold text-[#36629B] shadow-xs transition-all duration-150 hover:bg-[#E4F3FF] active:translate-y-0.5 sm:min-h-[38px] sm:text-sm"
           >
             <span>📖 Show Solution</span>
           </button>
@@ -283,7 +283,7 @@ export default function GameCodeEditor({
               soundManager.play('click');
               onReset?.();
             }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#E6D8FA] bg-[#FFFDF9] px-3.5 py-1.5 font-[var(--font-display)] text-xs font-bold text-[#5B3E82] shadow-xs transition-all duration-150 hover:border-[#F4B3D1] hover:bg-[#FFE6F1] hover:text-[#B82D6F] active:translate-y-0.5 sm:text-sm"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#E6D8FA] bg-[#FFFDF9] px-3.5 py-1.5 font-[var(--font-display)] text-xs font-bold text-[#5B3E82] shadow-xs transition-all duration-150 hover:border-[#F4B3D1] hover:bg-[#FFE6F1] hover:text-[#B82D6F] active:translate-y-0.5 sm:min-h-[38px] sm:text-sm"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>
@@ -296,7 +296,7 @@ export default function GameCodeEditor({
           silent
           onClick={onRunCode}
           disabled={status === 'running' || outOfHearts}
-          className="px-5 py-2 text-sm sm:px-6 sm:py-2.5 sm:text-base"
+          className="min-h-[46px] w-full px-5 py-2.5 text-sm sm:w-auto sm:px-6 sm:text-base"
         >
           <Play className="h-4 w-4 fill-current" />
           <span>

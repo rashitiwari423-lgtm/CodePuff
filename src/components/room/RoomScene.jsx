@@ -1,7 +1,8 @@
 import React from 'react';
 import RoomItem from './RoomItem';
-import Character from './Character';
 import RoomInteraction from './RoomInteraction';
+import { BuddyCharacter } from '../characters/BuddyCharacter';
+import { useTheme } from '../../context/ThemeContext';
 import {
   BlossomFlowerIcon,
   StarSparkleIcon,
@@ -90,6 +91,7 @@ export default function RoomScene({
   onInteractCharacter,
   onInteractItem,
 }) {
+  const { activeBuddyId, activeBuddy } = useTheme();
   const previewSet = new Set(previewItems);
   const placedSet = new Set(placedItems);
 
@@ -214,14 +216,37 @@ export default function RoomScene({
           );
         })}
 
-        {/* Centered Customized Pip + Active Pet standing on the Room Floor */}
+        {/* Centered Customized Active Buddy standing on the Room Floor */}
         <div className="absolute bottom-[10%] left-1/2 z-30 -translate-x-1/2">
-          <Character
-            equippedItems={equippedItems}
-            isReacting={isPipReacting}
-            reactionKey={pipReactionKey}
+          <button
+            type="button"
             onClick={onInteractCharacter}
-          />
+            aria-label={`Interact with ${activeBuddy.name}`}
+            className="group relative flex cursor-pointer flex-col items-center focus:outline-none"
+          >
+            {isPipReacting && (
+              <div
+                key={`room-react-${pipReactionKey}`}
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-4 inset-x-0 z-30 flex justify-center gap-6"
+              >
+                <span className="animate-puff-sparkle-pop text-base">✨</span>
+                <span className="animate-puff-sparkle-pop text-base">💗</span>
+                <span className="animate-puff-sparkle-pop text-sm">⭐</span>
+              </div>
+            )}
+            <div
+              key={isPipReacting ? `hop-${pipReactionKey}` : 'idle-room-buddy'}
+              className={isPipReacting ? 'animate-puff-pip-hop' : 'animate-puff-float-slow'}
+            >
+              <BuddyCharacter
+                buddyId={activeBuddyId}
+                mood={isPipReacting ? 'excited' : 'happy'}
+                equippedItems={equippedItems}
+                className="h-auto w-[124px] drop-shadow-[0_6px_12px_rgba(69,49,93,0.18)] sm:w-[148px] lg:w-[162px]"
+              />
+            </div>
+          </button>
         </div>
 
         {/* Helper / Interaction Bubble top-left */}

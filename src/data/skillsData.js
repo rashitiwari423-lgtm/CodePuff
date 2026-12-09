@@ -156,10 +156,11 @@ export const SKILL_CONNECTIONS = [
  * so Skills never duplicate or drift from real gameplay progress.
  */
 export function deriveSkillsFromProgress(progress = {}) {
+  const safeProgress = progress || {};
   return SKILL_DEFINITIONS.map((skill) => {
     const levels = skill.levels.map((lvl) => {
       const done = lvl.gameLevelId
-        ? Boolean(progress[lvl.gameLevelId]?.completed)
+        ? Boolean(safeProgress[lvl.gameLevelId]?.completed)
         : Boolean(lvl.completed);
       return { ...lvl, completed: done };
     });

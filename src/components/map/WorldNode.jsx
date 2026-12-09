@@ -1,11 +1,13 @@
 import React from 'react';
-import { Check, Lock, Star } from 'lucide-react';
+import { Check, Lock, Sparkles, Star } from 'lucide-react';
 import { WorldArtById } from './WorldIslandArt';
 
 export default function WorldNode({
   world,
   isSelected,
+  isLaunching = false,
   onSelect,
+  onHover,
   positionClass,
   floatDelay = '0s',
 }) {
@@ -20,10 +22,9 @@ export default function WorldNode({
     >
       <button
         type="button"
-        disabled={isLocked}
-        onClick={() => {
-          if (!isLocked) onSelect(world.id);
-        }}
+        onClick={() => onSelect?.(world)}
+        onMouseEnter={() => onHover?.(world.id)}
+        onFocus={() => onHover?.(world.id)}
         aria-pressed={isSelected}
         aria-disabled={isLocked}
         aria-label={`${world.number}. ${world.name} (${startId} to ${endId}) — ${
@@ -36,12 +37,22 @@ export default function WorldNode({
         style={{ animationDelay: floatDelay }}
         className={`animate-puff-float-slow group relative flex flex-col items-center transition-transform duration-150 focus:outline-none ${
           isLocked
-            ? 'cursor-default'
-            : isSelected
-              ? 'cursor-pointer scale-[1.05]'
-              : 'cursor-pointer hover:scale-[1.03]'
+            ? 'cursor-not-allowed'
+            : isLaunching
+              ? 'cursor-pointer scale-108'
+              : isSelected
+                ? 'cursor-pointer scale-[1.05] active:scale-96'
+                : 'cursor-pointer hover:scale-[1.04] active:scale-96'
         }`}
       >
+        {isLaunching && (
+          <span
+            aria-hidden="true"
+            className="animate-puff-sparkle-pop pointer-events-none absolute -top-3 right-2 z-30 flex items-center gap-0.5 text-lg text-[#EC549D]"
+          >
+            <Sparkles className="h-5 w-5 fill-[#FFD66B] text-[#C8841B]" />
+          </span>
+        )}
         {/* Island Artwork */}
         <div
           className={`relative w-[184px] md:w-[210px] xl:w-[232px] ${

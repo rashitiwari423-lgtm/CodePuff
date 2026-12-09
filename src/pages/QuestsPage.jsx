@@ -4,6 +4,7 @@ import { Check, Compass, Lock } from 'lucide-react';
 import GameShell from '../components/layout/GameShell';
 import {
   CoinIcon,
+  StarSparkleIcon,
   TinyBunnyIcon,
 } from '../components/common/GameIcon';
 import ThemeBackdrop from '../components/themes/ThemeBackdrop';
@@ -127,7 +128,7 @@ export default function QuestsPage() {
               type="button"
               onClick={() => navigate(user ? '/map' : '/login')}
               aria-label={user ? 'Explore WonderPuff World Map' : 'Log In to Track Quests'}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-[#DDD0F4] bg-[#FAF6FF] px-4 py-2 font-[var(--font-display)] text-sm font-semibold text-[#5B3E82] shadow-2xs transition-colors hover:border-[#CBB6EE] hover:bg-[#F1E9FF]"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-2xl border border-[#DDD0F4] bg-[#FAF6FF] px-4 py-2 font-[var(--font-display)] text-sm font-semibold text-[#5B3E82] shadow-2xs transition-colors hover:border-[#CBB6EE] hover:bg-[#F1E9FF]"
             >
               <Compass className="h-4 w-4 text-[#7D5AA6]" />
               <span>{user ? '🌈 Explore WonderPuff' : 'Log In to Track'}</span>
@@ -149,7 +150,7 @@ export default function QuestsPage() {
                   type="button"
                   aria-selected={isActive}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 py-1.5 font-[var(--font-display)] text-sm font-semibold transition-all duration-150 ${
+                  className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 py-1.5 font-[var(--font-display)] text-sm font-semibold transition-all duration-150 ${
                     isActive
                       ? 'border-[#E7B5D4] bg-[#F8EBF6] text-[#9A235C] shadow-[0_4px_14px_-4px_rgba(217,67,139,0.2)]'
                       : 'border-[#E5DAFA] bg-[#FFFDF9]/80 text-[#6C5591] hover:bg-[#FAF5FF]'
@@ -182,7 +183,7 @@ export default function QuestsPage() {
                 </span>
               </div>
 
-              <div className="mt-2.5 grid grid-cols-7 gap-1.5">
+              <div className="mt-2.5 grid grid-cols-7 gap-1 sm:gap-1.5">
                 {streakDays.map((dayItem) => {
                   const isClaimed = dayItem.status === 'claimed';
                   const isCurrent = dayItem.status === 'current';
@@ -191,7 +192,7 @@ export default function QuestsPage() {
                       key={dayItem.day}
                       className="flex flex-col items-center gap-1 text-center"
                     >
-                      <span className="text-[10px] font-bold text-[#7D639B]">
+                      <span className="text-[9px] font-bold text-[#7D639B] sm:text-[10px]">
                         Day {dayItem.day}
                       </span>
                       <span
@@ -276,7 +277,17 @@ export default function QuestsPage() {
                 return (
                   <article
                     key={quest.id}
+                    onClick={() => {
+                      if (quest.canClaim) {
+                        handleClaim(quest);
+                      } else if (!quest.claimed) {
+                        playSound('click');
+                        navigate(user ? quest.targetRoute || '/map' : '/login');
+                      }
+                    }}
                     className={`group flex flex-col justify-between gap-4 rounded-2xl border bg-[#FFFDF9]/94 p-4 shadow-[0_10px_24px_-10px_rgba(78,56,118,0.14)] backdrop-blur-xs transition-all duration-150 hover:-translate-y-0.5 sm:flex-row sm:items-center md:px-5 ${
+                      !quest.claimed ? 'cursor-pointer active:scale-[0.99]' : ''
+                    } ${
                       quest.completed
                         ? 'border-[#CEB9F2]'
                         : 'border-[#E2D5F7]'
@@ -343,7 +354,10 @@ export default function QuestsPage() {
                         <button
                           type="button"
                           disabled={claimingId === quest.id}
-                          onClick={() => handleClaim(quest)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleClaim(quest);
+                          }}
                           className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#FFAFD5]/60 bg-gradient-to-b from-[#F05FA4] to-[#D9438B] px-4 py-2 font-[var(--font-display)] text-xs font-semibold text-white shadow-[0_6px_14px_-4px_rgba(217,67,139,0.4)] transition-all duration-150 hover:from-[#F46AAE] hover:to-[#DE4B92] active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           <span>
@@ -355,9 +369,11 @@ export default function QuestsPage() {
                       ) : (
                         <button
                           type="button"
-                          onClick={() =>
-                            navigate(user ? quest.targetRoute || '/map' : '/login')
-                          }
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            playSound('click');
+                            navigate(user ? quest.targetRoute || '/map' : '/login');
+                          }}
                           className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#DDD0F4] bg-[#FAF6FF] px-4 py-2 font-[var(--font-display)] text-xs font-semibold text-[#5B3E82] shadow-2xs transition-colors hover:border-[#CBB6EE] hover:bg-[#EFE6FC] active:scale-95"
                         >
                           <span>

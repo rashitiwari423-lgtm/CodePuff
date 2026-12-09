@@ -66,7 +66,7 @@ export default function SkillsPage({ defaultTab = 'tree' }) {
 
         <div className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col gap-4 px-4 py-4 lg:px-6 lg:py-5">
           {/* Compact Top Tabs */}
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center">
             {TABS.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
@@ -74,7 +74,7 @@ export default function SkillsPage({ defaultTab = 'tree' }) {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-1.5 font-[var(--font-display)] text-sm font-semibold transition-all duration-150 ${
+                  className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 py-1.5 font-[var(--font-display)] text-sm font-semibold transition-all duration-150 ${
                     isActive
                       ? 'border-[#E7B5D4] bg-[#F8EBF6] text-[#9A235C] shadow-xs'
                       : 'border-[#E5DAFA] bg-[#FFFDF9]/85 text-[#5B3E82] hover:bg-[#FAF5FF]'

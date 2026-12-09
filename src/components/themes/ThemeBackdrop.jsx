@@ -28,11 +28,11 @@ export default function ThemeBackdrop({
           <img
             src={fantasyBackdrop}
             alt="Puffland pastel fantasy world with cherry blossoms, floating castle island, waterfall, and meadow"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center select-none"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[90%_30%] select-none lg:object-center"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FFF9FC]/28 via-transparent to-[#45315D]/10"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FFF9FC]/24 via-transparent to-[#F7ECFC]/35 lg:from-[#FFF9FC]/28 lg:via-transparent lg:to-[#45315D]/10"
           />
         </>
       );

@@ -12,12 +12,14 @@ import {
   THEMES,
   getThemeById,
   isValidThemeId,
+  normalizeThemeId,
 } from '../themes/themesConfig';
+import { getThemeBuddy, resolveBuddyMeta } from '../data/buddiesData';
 
 const ThemeContext = createContext(null);
 
 function getThemeStorageKey(uid) {
-  return uid ? `wonderpuff_theme_${uid}` : null;
+  return uid ? `wonderpuff_theme_${uid}` : 'wonderpuff_theme_guest';
 }
 
 function readCachedTheme(uid) {
@@ -25,7 +27,7 @@ function readCachedTheme(uid) {
   if (!key) return null;
   try {
     const val = localStorage.getItem(key);
-    return isValidThemeId(val) ? val : null;
+    return normalizeThemeId(val);
   } catch {
     return null;
   }
@@ -98,7 +100,7 @@ function applyThemeToDocument(theme) {
 }
 
 export function ThemeProvider({ children }) {
-  const { user, profile, authLoading, updateUserTheme } = useAuth();
+  const { user, profile, guestBuddy, authLoading, updateUserTheme } = useAuth();
   const [themeId, setThemeId] = useState(DEFAULT_THEME_ID);
 
   // Sync theme whenever user / saved profile theme changes
@@ -106,13 +108,14 @@ export function ThemeProvider({ children }) {
     if (authLoading) return;
 
     if (!user) {
-      setThemeId(DEFAULT_THEME_ID);
+      setThemeId(readCachedTheme(null) || DEFAULT_THEME_ID);
       return;
     }
 
     if (isValidThemeId(profile?.theme)) {
-      setThemeId(profile.theme);
-      writeCachedTheme(user.uid, profile.theme);
+      const normalized = normalizeThemeId(profile.theme);
+      setThemeId(normalized);
+      writeCachedTheme(user.uid, normalized);
       return;
     }
 
@@ -138,16 +141,42 @@ export function ThemeProvider({ children }) {
 
   const selectAndSaveTheme = useCallback(
     async (nextThemeId) => {
-      const validId = isValidThemeId(nextThemeId) ? nextThemeId : DEFAULT_THEME_ID;
+      const validId = normalizeThemeId(nextThemeId) || DEFAULT_THEME_ID;
       setThemeId(validId);
-      if (user?.uid) {
-        writeCachedTheme(user.uid, validId);
-      }
+      writeCachedTheme(user?.uid || null, validId);
       await updateUserTheme(validId);
       return validId;
     },
     [user?.uid, updateUserTheme]
   );
+
+  const themeBuddy = useMemo(() => getThemeBuddy(theme.id), [theme.id]);
+
+  const activeBuddyId = useMemo(() => {
+    if (user) {
+      if (profile?.buddySelected && profile?.character) {
+        return profile.character;
+      }
+      if (profile?.character && profile.character !== 'bunny') {
+        return profile.character;
+      }
+      return themeBuddy.id;
+    }
+    if (guestBuddy?.buddySelected && guestBuddy?.character) {
+      return guestBuddy.character;
+    }
+    return themeBuddy.id;
+  }, [user, profile?.buddySelected, profile?.character, guestBuddy, themeBuddy.id]);
+
+  const activeBuddy = useMemo(
+    () => resolveBuddyMeta(activeBuddyId, theme.id),
+    [activeBuddyId, theme.id]
+  );
+
+  const playerName = useMemo(() => {
+    if (user) return profile?.name || 'Coder';
+    return guestBuddy?.name || 'Aarav';
+  }, [user, profile?.name, guestBuddy?.name]);
 
   const value = useMemo(
     () => ({
@@ -156,8 +185,11 @@ export function ThemeProvider({ children }) {
       themes: THEMES,
       hasSavedTheme,
       selectAndSaveTheme,
+      activeBuddyId,
+      activeBuddy,
+      playerName,
     }),
-    [theme, hasSavedTheme, selectAndSaveTheme]
+    [theme, hasSavedTheme, selectAndSaveTheme, activeBuddyId, activeBuddy, playerName]
   );
 
   return (

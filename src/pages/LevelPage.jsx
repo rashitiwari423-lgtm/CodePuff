@@ -188,11 +188,12 @@ function LevelPageInner({ levelId }) {
     };
   }, []);
 
+  const attemptMessages = Array.isArray(level?.attemptMessages)
+    ? level.attemptMessages
+    : [];
   const progressiveMessage =
-    !isCorrect && attempts > 0
-      ? level.attemptMessages[
-          Math.min(attempts - 1, level.attemptMessages.length - 1)
-        ]
+    !isCorrect && attempts > 0 && attemptMessages.length > 0
+      ? attemptMessages[Math.min(attempts - 1, attemptMessages.length - 1)]
       : '';
   const attemptFeedback = isMath
     ? mathWrongMessage
@@ -388,8 +389,8 @@ function LevelPageInner({ levelId }) {
         attempts: Math.max(1, attempts + 1),
         hintUsed,
         solutionViewed,
-        xpReward: level.rewards.xp,
-        coinsReward: level.rewards.coins,
+        xpReward: level?.rewards?.xp ?? 50,
+        coinsReward: level?.rewards?.coins ?? 20,
       }).catch((err) => {
         console.error('Failed to save level completion:', err);
         showToast({
@@ -541,8 +542,8 @@ function LevelPageInner({ levelId }) {
           attempts: attemptCount,
           hintUsed,
           solutionViewed,
-          xpReward: level.rewards.xp,
-          coinsReward: level.rewards.coins,
+          xpReward: level?.rewards?.xp ?? 50,
+          coinsReward: level?.rewards?.coins ?? 20,
         }).catch((err) => {
           console.error('Failed to save level completion:', err);
           showToast({

@@ -220,10 +220,11 @@ export const QUEST_DEFINITIONS = [
  * Derives live Quest progress and claim eligibility from Firestore gameplay data.
  */
 export function resolveQuests({ profile, progress = {}, savedQuests = {} }) {
+  const safeSaved = savedQuests || {};
   const stats = computePlayerStats({ profile, progress });
 
   return QUEST_DEFINITIONS.map((def) => {
-    const saved = savedQuests[def.id] || {};
+    const saved = safeSaved[def.id] || {};
     const rawProgress = Math.max(0, def.getProgress(stats));
     const currentProgress = Math.min(def.target, rawProgress);
     const completed = rawProgress >= def.target;

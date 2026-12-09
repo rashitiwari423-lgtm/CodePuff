@@ -81,6 +81,7 @@
   --theme-btn-gradient: linear-gradient(180deg, #F464AA 0%, #D93F89 100%);
 }
 
+[data-theme-scope="hero"],
 [data-theme-scope="superhero"] {
   --theme-primary: #E11D48;
   --theme-primary-hover: #BE123C;
@@ -317,7 +318,7 @@ body {
    [data-theme-isolated="true"] preserves art/preview/stage elements.
    ========================================================================== */
 
-html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
+html:is([data-theme="hero"], [data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
   :where(
     [class~="bg-[#F7ECFC]"],
     [class*="bg-[#F7ECFC]/"],
@@ -327,7 +328,7 @@ html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], 
   background-color: var(--theme-background);
 }
 
-html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
+html:is([data-theme="hero"], [data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
   :where(
     [class~="bg-[#FFFDF9]"],
     [class*="bg-[#FFFDF9]/"],
@@ -337,7 +338,7 @@ html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], 
   background-color: var(--theme-surface);
 }
 
-html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
+html:is([data-theme="hero"], [data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
   :where(
     [class~="bg-[#FAF6FF]"],
     [class*="bg-[#FAF6FF]/"],
@@ -367,7 +368,7 @@ html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], 
   background-color: var(--theme-surface-muted);
 }
 
-html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
+html:is([data-theme="hero"], [data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
   :where(
     [class~="bg-[#FFE6F1]"],
     [class*="bg-[#FFE6F1]/"],
@@ -385,7 +386,7 @@ html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], 
   background-color: var(--theme-accent-soft);
 }
 
-html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
+html:is([data-theme="hero"], [data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
   :where(
     [class~="bg-[#EC549D]"],
     [class*="bg-[#EC549D]/"]
@@ -404,7 +405,7 @@ html[data-theme="space"]
 }
 
 /* Primary, Secondary, Muted & Accent Typography */
-html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
+html:is([data-theme="hero"], [data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
   :where(
     [class~="text-[#45315D]"],
     [class~="text-[#3E2859]"],
@@ -413,7 +414,7 @@ html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], 
   color: var(--theme-text);
 }
 
-html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
+html:is([data-theme="hero"], [data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
   :where(
     [class~="text-[#5B3E82]"],
     [class~="text-[#684E89]"],
@@ -426,7 +427,7 @@ html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], 
   color: var(--theme-text-secondary);
 }
 
-html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
+html:is([data-theme="hero"], [data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
   :where(
     [class~="text-[#7D639B]"],
     [class~="text-[#7C6299]"],
@@ -437,7 +438,7 @@ html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], 
   color: var(--theme-text-muted);
 }
 
-html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
+html:is([data-theme="hero"], [data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
   :where(
     [class~="text-[#EC549D]"],
     [class~="text-[#B82D6F]"],
@@ -449,7 +450,7 @@ html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], 
 }
 
 /* Borders */
-html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
+html:is([data-theme="hero"], [data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
   :where(
     [class~="border-[#DFCEFA]"],
     [class*="border-[#DFCEFA]/"],
@@ -483,7 +484,7 @@ html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], 
   border-color: var(--theme-card-border);
 }
 
-html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
+html:is([data-theme="hero"], [data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
   :where(
     [class~="border-[#F3BBD6]"],
     [class~="border-[#F2BDD8]"],
@@ -500,7 +501,7 @@ html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], 
   border-color: var(--theme-accent-border);
 }
 
-html:is([data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
+html:is([data-theme="hero"], [data-theme="superhero"], [data-theme="unicorn"], [data-theme="space"], [data-theme="ocean"])
   :where([class~="border-[#EC549D]"]):not([data-theme-isolated="true"], [data-theme-isolated="true"] *) {
   border-color: var(--theme-primary);
 }
@@ -515,7 +516,7 @@ html[data-theme="space"]
 }
 
 /* Superhero subtle comic halftone pattern on page backgrounds */
-html[data-theme="superhero"] .wp-themed-page-bg {
+html:is([data-theme="hero"], [data-theme="superhero"]) .wp-themed-page-bg {
   background-image: radial-gradient(rgba(37, 99, 235, 0.08) 1.5px, transparent 1.5px);
   background-size: 18px 18px;
 }

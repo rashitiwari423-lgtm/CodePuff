@@ -7,7 +7,11 @@ import { PlayerAvatarIcon } from './GameIcon';
 import { STARTER_CHARACTERS } from '../auth/StarterCharacterIcons';
 import { PLAYER_STATE } from '../../data/playerMock';
 
-export default function ProfileAvatarMenu({ compactMobile = false }) {
+export default function ProfileAvatarMenu({
+  compactMobile = false,
+  avatarOnlyMobile = false,
+  showXpOnMobile = false,
+}) {
   const navigate = useNavigate();
   const { user, profile, logout } = useAuth();
   const [open, setOpen] = useState(false);
@@ -48,14 +52,20 @@ export default function ProfileAvatarMenu({ compactMobile = false }) {
         aria-haspopup="menu"
         title={user ? `${profile?.name || 'Coder'} — Profile & Logout` : 'Account'}
         className={`flex cursor-pointer items-center rounded-full border-2 border-[#DFCEFA] bg-[#FFF9F3] shadow-xs transition-colors hover:border-[#F4B3D1] hover:bg-[#FFF3F8] ${
-          compactMobile
-            ? 'gap-1.5 py-0.5 pr-2.5 pl-1 sm:gap-2 sm:py-1 sm:pr-3 sm:pl-1.5'
-            : 'gap-2.5 py-1 pr-3.5 pl-1.5'
+          avatarOnlyMobile
+            ? 'p-0.5 md:gap-2.5 md:py-1 md:pr-3.5 md:pl-1.5'
+            : compactMobile
+              ? 'gap-1.5 py-0.5 pr-2.5 pl-1 sm:gap-2 sm:py-1 sm:pr-3 sm:pl-1.5'
+              : 'gap-2.5 py-1 pr-3.5 pl-1.5'
         }`}
       >
         <div
           className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#A78BFA] bg-[#DFF2FF] ${
-            compactMobile ? 'h-7 w-7 sm:h-8 sm:w-8' : 'h-8 w-8 lg:h-9 lg:w-9'
+            avatarOnlyMobile
+              ? 'h-8 w-8 md:h-9 md:w-9'
+              : compactMobile
+                ? 'h-7 w-7 sm:h-8 sm:w-8'
+                : 'h-8 w-8 lg:h-9 lg:w-9'
           }`}
         >
           {CharacterIcon ? (
@@ -65,7 +75,7 @@ export default function ProfileAvatarMenu({ compactMobile = false }) {
           )}
         </div>
 
-        <div className="flex flex-col text-left">
+        <div className={avatarOnlyMobile ? 'hidden flex-col text-left md:flex' : 'flex flex-col text-left'}>
           <div className="flex items-center justify-between gap-2 leading-none">
             <span
               className={`font-[var(--font-display)] font-bold text-[#45315D] ${
@@ -74,14 +84,24 @@ export default function ProfileAvatarMenu({ compactMobile = false }) {
             >
               Lv. {displayLevel}
             </span>
-            <span className="hidden text-[10px] font-extrabold tabular-nums text-[#7C6299] sm:inline">
+            <span
+              className={
+                showXpOnMobile
+                  ? 'text-[11px] font-extrabold tabular-nums text-[#36629B]'
+                  : 'hidden text-[10px] font-extrabold tabular-nums text-[#7C6299] sm:inline'
+              }
+            >
               {displayXp}/{xpToNext} XP
             </span>
           </div>
 
           <div
             className={`mt-1 overflow-hidden rounded-full border border-[#D8C7F5] bg-[#EFE6FC] ${
-              compactMobile ? 'h-1.5 w-12 sm:h-2 sm:w-16 lg:w-24' : 'h-2 w-16 lg:w-24'
+              showXpOnMobile
+                ? 'h-2 w-28'
+                : compactMobile
+                  ? 'h-1.5 w-12 sm:h-2 sm:w-16 lg:w-24'
+                  : 'h-2 w-16 lg:w-24'
             }`}
             role="progressbar"
             aria-valuenow={displayXp}

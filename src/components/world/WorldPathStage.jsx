@@ -257,6 +257,7 @@ export default function WorldPathStage({
   levels,
   selectedLevelId,
   onSelectLevel,
+  onHoverLevel,
   currentLevel,
   completedCount,
 }) {
@@ -465,6 +466,8 @@ export default function WorldPathStage({
               <button
                 type="button"
                 onClick={() => onSelectLevel(lvl.id)}
+                onMouseEnter={() => onHoverLevel?.(lvl.id)}
+                onFocus={() => onHoverLevel?.(lvl.id)}
                 aria-pressed={isSelected}
                 aria-label={`Level ${lvl.id}: ${lvl.title} (${lvl.state})`}
                 className={`group relative flex cursor-pointer flex-col items-center transition-transform duration-150 focus:outline-none ${
@@ -591,7 +594,7 @@ export default function WorldPathStage({
                 type="button"
                 onClick={() => onSelectLevel(lvl.id)}
                 aria-label={`Level ${lvl.id}: ${lvl.title} (${lvl.state})`}
-                className={`flex items-center justify-between gap-3 rounded-2xl border-2 p-3 text-left transition-all ${
+                className={`flex min-h-[60px] cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 p-3 text-left transition-all active:scale-98 ${
                   isSelected
                     ? 'border-[#EC549D] bg-[#FFF4FA] ring-3 ring-[#EC549D]/20'
                     : isLocked

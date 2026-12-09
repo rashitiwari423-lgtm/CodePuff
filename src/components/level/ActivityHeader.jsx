@@ -32,7 +32,7 @@ export default function ActivityHeader({
             <span aria-hidden="true">&bull;</span>
             <span className="capitalize text-[#5B3E82]">{conceptLabel}</span>
           </div>
-          <h1 className="mt-0.5 font-[var(--font-display)] text-xl font-extrabold leading-snug tracking-tight text-[#3E2859] sm:text-2xl lg:text-[1.75rem]">
+          <h1 className="mt-0.5 font-[var(--font-display)] text-lg font-extrabold leading-snug tracking-tight text-[#3E2859] sm:text-2xl lg:text-[1.75rem]">
             {prompt}
           </h1>
         </div>

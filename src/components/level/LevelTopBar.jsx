@@ -33,7 +33,7 @@ export default function LevelTopBar({
           <button
             type="button"
             onClick={() => navigate(worldNumber ? `/world/${worldNumber}` : '/worlds')}
-            className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#F4B3D1] bg-[#FFE3F0] px-3 py-1.5 font-[var(--font-display)] text-xs font-bold text-[#B82D6F] shadow-xs transition-all duration-150 hover:bg-[#FFD6E8] active:translate-y-0.5 md:px-3.5 md:text-sm"
+            className="group inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#F4B3D1] bg-[#FFE3F0] px-3 py-1.5 font-[var(--font-display)] text-xs font-bold text-[#B82D6F] shadow-xs transition-all duration-150 hover:bg-[#FFD6E8] active:translate-y-0.5 md:px-3.5 md:text-sm"
           >
             <ArrowLeft
               className="h-4 w-4 transition-transform duration-150 group-hover:-translate-x-0.5"

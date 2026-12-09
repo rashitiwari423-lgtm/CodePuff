@@ -16,9 +16,11 @@ import {
 import { auth } from '../firebase/firebase';
 import {
   DEFAULT_USER_PROFILE,
+  awardUserBonusStars,
   claimAchievementReward,
   claimDailyRewardTx,
   claimQuestRewardTx,
+  claimUnitTreasureTx,
   consumePlayerHeart,
   createUserProfile,
   fetchUserProfileAndProgress,
@@ -31,7 +33,15 @@ import {
   syncUnlockedAchievements,
   updateUserProfileInfo,
 } from '../firebase/userProgress';
-import { DEFAULT_THEME_ID, isValidThemeId } from '../themes/themesConfig';
+import {
+  DEFAULT_THEME_ID,
+  normalizeThemeId,
+  isValidThemeId,
+} from '../themes/themesConfig';
+import {
+  readGuestOnboardingBuddy,
+  writeGuestOnboardingBuddy,
+} from '../data/buddiesData';
 import {
   computePlayerStats,
   resolveAchievements,
@@ -87,6 +97,31 @@ export function AuthProvider({ children }) {
   const [dailyRewardPopup, setDailyRewardPopup] = useState(null);
   const [clockMs, setClockMs] = useState(() => Date.now());
   const [authLoading, setAuthLoading] = useState(true);
+  const [guestBuddy, setGuestBuddy] = useState(() => readGuestOnboardingBuddy());
+  const [guestInventory, setGuestInventory] = useState(() => {
+    try {
+      const raw = localStorage.getItem('codepuff_guest_inventory_v1');
+      return raw ? JSON.parse(raw) || {} : {};
+    } catch {
+      return {};
+    }
+  });
+  const [guestBonusStars, setGuestBonusStars] = useState(() => {
+    try {
+      const raw = Number(localStorage.getItem('codepuff_guest_bonus_stars_v1') || 0);
+      return Number.isFinite(raw) ? raw : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [guestSpentStars, setGuestSpentStars] = useState(() => {
+    try {
+      const raw = Number(localStorage.getItem('codepuff_guest_spent_stars_v1') || 0);
+      return Number.isFinite(raw) ? raw : 0;
+    } catch {
+      return 0;
+    }
+  });
 
   const authOperationInFlightRef = useRef(false);
   const syncingRegenRef = useRef(false);
@@ -285,18 +320,45 @@ export function AuthProvider({ children }) {
     return { ...result, newlyUnlocked };
   };
 
+  const effectiveInventory = user?.uid ? inventory : guestInventory;
+
   const purchaseItem = async (item) => {
-    if (!user?.uid) {
-      return { ok: false, reason: 'not_authenticated' };
+    if (!item?.id) {
+      return { ok: false, reason: 'invalid_item' };
     }
-    if (inventory[item.id]) {
+    const price = Math.max(0, Number(item.price || 0));
+    if (effectiveInventory[item.id]) {
       return { ok: false, reason: 'already_owned' };
     }
-    if ((profile?.coins ?? 0) < item.price) {
-      return { ok: false, reason: 'insufficient_coins' };
+
+    if (!user?.uid) {
+      const currentStars = Math.max(0, 42 + guestBonusStars - guestSpentStars);
+      if (currentStars < price) {
+        return { ok: false, reason: 'insufficient_stars' };
+      }
+      const nextSpent = guestSpentStars + price;
+      const nextInv = { ...guestInventory, [item.id]: true };
+      setGuestSpentStars(nextSpent);
+      setGuestInventory(nextInv);
+      try {
+        localStorage.setItem('codepuff_guest_spent_stars_v1', String(nextSpent));
+        localStorage.setItem('codepuff_guest_inventory_v1', JSON.stringify(nextInv));
+      } catch {
+        // ignore storage quota errors
+      }
+      return { ok: true, itemId: item.id };
     }
 
-    const result = await purchaseShopItem({ uid: user.uid, item });
+    const levelStars = stats?.totalStars || 0;
+    const currentStars = Math.max(
+      0,
+      levelStars + Number(profile?.bonusStars || 0) - Number(profile?.spentStars || 0)
+    );
+    if (currentStars < price) {
+      return { ok: false, reason: 'insufficient_stars' };
+    }
+
+    const result = await purchaseShopItem({ uid: user.uid, item, levelStars });
     if (result.ok) {
       setProfile(result.profile);
       setInventory((prev) => ({
@@ -305,6 +367,31 @@ export function AuthProvider({ children }) {
       }));
     }
     return result;
+  };
+
+  const addBonusStars = async (delta) => {
+    const cleanDelta = Math.max(0, Number(delta || 0));
+    if (cleanDelta <= 0) return null;
+
+    if (!user?.uid) {
+      const nextBonus = guestBonusStars + cleanDelta;
+      setGuestBonusStars(nextBonus);
+      try {
+        localStorage.setItem('codepuff_guest_bonus_stars_v1', String(nextBonus));
+      } catch {
+        // ignore storage error
+      }
+      return nextBonus;
+    }
+
+    setProfile((prev) =>
+      prev ? { ...prev, bonusStars: Number(prev.bonusStars || 0) + cleanDelta } : prev
+    );
+    const updated = await awardUserBonusStars({ uid: user.uid, delta: cleanDelta }).catch(() => null);
+    if (updated) {
+      setProfile((prev) => ({ ...(prev || {}), ...updated }));
+    }
+    return updated;
   };
 
   const claimAchievement = async (achievement) => {
@@ -365,12 +452,26 @@ export function AuthProvider({ children }) {
     return res;
   };
 
-  const editProfile = async ({ name, character }) => {
-    if (!user?.uid) return null;
+  const editProfile = async ({ name, character, buddySelected = true }) => {
+    const cleanName = name?.trim() || (user ? profile?.name : guestBuddy?.name) || 'Aarav';
+    const nextCharacter = character || (user ? profile?.character : guestBuddy?.character) || 'zap-teal';
+
+    if (!user?.uid) {
+      const nextGuest = {
+        name: cleanName,
+        character: nextCharacter,
+        buddySelected: Boolean(buddySelected),
+      };
+      writeGuestOnboardingBuddy(nextGuest);
+      setGuestBuddy(nextGuest);
+      return nextGuest;
+    }
+
     const updated = await updateUserProfileInfo({
       uid: user.uid,
-      name,
-      character,
+      name: cleanName,
+      character: nextCharacter,
+      buddySelected,
     });
     setProfile((prev) => ({
       ...(prev || {}),
@@ -380,7 +481,7 @@ export function AuthProvider({ children }) {
   };
 
   const updateUserTheme = async (themeId) => {
-    const nextTheme = isValidThemeId(themeId) ? themeId : DEFAULT_THEME_ID;
+    const nextTheme = normalizeThemeId(themeId) || DEFAULT_THEME_ID;
     setProfile((prev) => (prev ? { ...prev, theme: nextTheme } : prev));
     if (!user?.uid) return nextTheme;
     await saveUserTheme({ uid: user.uid, themeId: nextTheme });
@@ -526,6 +627,18 @@ export function AuthProvider({ children }) {
     [profile, progress]
   );
 
+  const spendableStars = useMemo(() => {
+    if (!user?.uid) {
+      return Math.max(0, 42 + guestBonusStars - guestSpentStars);
+    }
+    return Math.max(
+      0,
+      (stats?.totalStars || 0) +
+        Number(profile?.bonusStars || 0) -
+        Number(profile?.spentStars || 0)
+    );
+  }, [user?.uid, guestBonusStars, guestSpentStars, stats?.totalStars, profile?.bonusStars, profile?.spentStars]);
+
   const achievements = useMemo(
     () =>
       resolveAchievements({
@@ -552,9 +665,14 @@ export function AuthProvider({ children }) {
       value={{
         user,
         profile,
+        guestBuddy,
+        hasCompletedOnboarding: Boolean(
+          user && profile && isValidThemeId(profile.theme)
+        ),
         progress,
-        inventory,
+        inventory: effectiveInventory,
         stats,
+        spendableStars,
         achievements,
         quests,
         bossProgress,
@@ -575,12 +693,56 @@ export function AuthProvider({ children }) {
         logout,
         recordLevelSuccess,
         purchaseItem,
+        addBonusStars,
         claimAchievement,
         claimQuest,
         editProfile,
         updateUserTheme,
         consumeHeart,
         claimDailyReward,
+        claimUnitTreasure: async ({ worldId, bonusStars = 25, coinsReward = 25 }) => {
+          const storageKey = user?.uid
+            ? `codepuff_claimed_treasures_${user.uid}`
+            : 'codepuff_claimed_treasures_guest';
+          let localMap = {};
+          try {
+            localMap = JSON.parse(localStorage.getItem(storageKey) || '{}') || {};
+          } catch {
+            localMap = {};
+          }
+
+          if (!user?.uid) {
+            if (localMap[worldId]) {
+              return { ok: false, reason: 'already_claimed' };
+            }
+            const nextMap = { ...localMap, [worldId]: Date.now() };
+            try {
+              localStorage.setItem(storageKey, JSON.stringify(nextMap));
+            } catch {
+              // ignore storage error
+            }
+            return { ok: true, claimedUnitTreasures: nextMap };
+          }
+
+          const res = await claimUnitTreasureTx({
+            uid: user.uid,
+            worldId,
+            bonusStars,
+            coinsReward,
+          });
+          if (res.ok && res.profile) {
+            setProfile(res.profile);
+            try {
+              localStorage.setItem(
+                storageKey,
+                JSON.stringify(res.profile.claimedUnitTreasures || {})
+              );
+            } catch {
+              // ignore storage error
+            }
+          }
+          return res;
+        },
         recordBossPhase: async ({
           bossId,
           currentPhase,

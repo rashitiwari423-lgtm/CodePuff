@@ -1,6 +1,27 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PIP_LINES } from '../../data/playerMock';
 import { StarSparkleIcon } from '../common/GameIcon';
+import Character from '../room/Character';
+import { useAuth } from '../../context/AuthContext';
+import {
+  DEFAULT_EQUIPPED_ITEMS,
+  normalizeEquippedItems,
+} from '../../data/backpackItems';
+
+function readHomeEquippedItems(uid, profileEquipped) {
+  const v2Key = `wonderpuff_backpack_equipped_v2_${uid || 'guest'}`;
+  const legacyKey = `wonderpuff_backpack_equipped_${uid || 'guest'}`;
+  try {
+    const savedV2 = localStorage.getItem(v2Key);
+    if (savedV2) return normalizeEquippedItems(JSON.parse(savedV2));
+    const savedLegacy = localStorage.getItem(legacyKey);
+    if (savedLegacy) return normalizeEquippedItems(JSON.parse(savedLegacy));
+  } catch {
+    // Ignore storage access errors
+  }
+  if (profileEquipped) return normalizeEquippedItems(profileEquipped);
+  return { ...DEFAULT_EQUIPPED_ITEMS };
+}
 export function PipArtwork({
   className = 'h-auto w-[210px] drop-shadow-[0_10px_14px_rgba(69,49,93,0.18)] md:w-[225px] xl:w-[265px]',
   ariaLabel = 'Pip the learning bunny companion',
@@ -275,14 +296,80 @@ export function PipArtwork({
   );
 }
 
-export default function PipCompanion({ minimal = false }) {
+export default function PipCompanion({ minimal = false, mobileHero = false }) {
+  const { user, profile } = useAuth();
   const [lineIndex, setLineIndex] = useState(0);
   const [showBubble, setShowBubble] = useState(false);
+  const [reactKey, setReactKey] = useState(0);
+  const [isReacting, setIsReacting] = useState(false);
+
+  const [equippedItems, setEquippedItems] = useState(() =>
+    readHomeEquippedItems(user?.uid || null, profile?.backpackEquipped)
+  );
+
+  useEffect(() => {
+    setEquippedItems(
+      readHomeEquippedItems(user?.uid || null, profile?.backpackEquipped)
+    );
+  }, [user?.uid, profile?.backpackEquipped]);
 
   const handleCycleTip = () => {
     setShowBubble(true);
     setLineIndex((prev) => (prev + 1) % PIP_LINES.length);
+    setReactKey((k) => k + 1);
+    setIsReacting(true);
+    window.setTimeout(() => setIsReacting(false), 650);
   };
+
+  if (mobileHero) {
+    const hasCustomEquipment = Boolean(
+      equippedItems?.head ||
+        equippedItems?.face ||
+        equippedItems?.back ||
+        equippedItems?.pet
+    );
+    const hasPet = equippedItems?.pet === 'bunny-friend';
+
+    return (
+      <div className="relative flex items-end select-none">
+        {showBubble && (
+          <div className="animate-puff-item-pop absolute -top-11 left-2 z-30 w-max max-w-[190px] rounded-2xl border border-[#DED0F4] bg-[#FFFDF9]/95 px-3 py-1.5 text-center shadow-sm backdrop-blur-xs">
+            <p className="text-[11px] font-bold leading-snug text-[#45315D]">
+              {PIP_LINES[lineIndex]}
+            </p>
+          </div>
+        )}
+        <div className="animate-puff-pip-breathe relative">
+          <StarSparkleIcon className="animate-puff-twinkle pointer-events-none absolute top-3 -right-3 h-4 w-4 opacity-90" />
+          {hasCustomEquipment ? (
+            <Character
+              equippedItems={equippedItems}
+              isReacting={isReacting}
+              reactionKey={reactKey}
+              onClick={handleCycleTip}
+              sizeClass={
+                hasPet
+                  ? 'h-auto w-[156px] drop-shadow-[0_12px_16px_rgba(69,49,93,0.22)] sm:w-[180px]'
+                  : 'h-auto w-[122px] drop-shadow-[0_12px_16px_rgba(69,49,93,0.22)] sm:w-[140px]'
+              }
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={handleCycleTip}
+              title="Tap Pip!"
+              aria-label="Pip the learning bunny companion"
+              className={`cursor-pointer transition-transform duration-200 focus:outline-none ${
+                isReacting ? 'animate-puff-pip-hop' : ''
+              }`}
+            >
+              <PipArtwork className="h-auto w-[152px] drop-shadow-[0_12px_16px_rgba(69,49,93,0.22)] sm:w-[172px]" />
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   if (minimal) {
     return (

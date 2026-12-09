@@ -185,7 +185,15 @@ export default function MathChallengePanel({
 
             <div
               className={`grid gap-3 ${
-                options.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
+                options.length === 2
+                  ? 'grid-cols-2'
+                  : options.some((opt) => {
+                        const isObj = typeof opt === 'object' && opt !== null;
+                        const label = isObj ? String(opt.label ?? '') : String(opt);
+                        return Boolean(isObj && opt.shape) || label.length > 5;
+                      })
+                    ? 'grid-cols-1 sm:grid-cols-3'
+                    : 'grid-cols-3'
               }`}
             >
               {options.map((opt) => {
@@ -336,7 +344,7 @@ export default function MathChallengePanel({
               soundManager.play('click');
               onOpenSolution?.();
             }}
-            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#D7ECFC] bg-[#F2F9FF] px-3.5 py-1.5 font-[var(--font-display)] text-xs font-bold text-[#36629B] shadow-xs transition-all duration-150 hover:bg-[#E4F3FF] active:translate-y-0.5 sm:text-sm"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#D7ECFC] bg-[#F2F9FF] px-3.5 py-1.5 font-[var(--font-display)] text-xs font-bold text-[#36629B] shadow-xs transition-all duration-150 hover:bg-[#E4F3FF] active:translate-y-0.5 sm:text-sm"
           >
             <span>📖 Show Solution</span>
           </button>
@@ -347,7 +355,7 @@ export default function MathChallengePanel({
               soundManager.play('click');
               onReset?.();
             }}
-            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#E6D8FA] bg-[#FFFDF9] px-3.5 py-1.5 font-[var(--font-display)] text-xs font-bold text-[#5B3E82] shadow-xs transition-all duration-150 hover:border-[#F4B3D1] hover:bg-[#FFE6F1] hover:text-[#B82D6F] active:translate-y-0.5 sm:text-sm"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#E6D8FA] bg-[#FFFDF9] px-3.5 py-1.5 font-[var(--font-display)] text-xs font-bold text-[#5B3E82] shadow-xs transition-all duration-150 hover:border-[#F4B3D1] hover:bg-[#FFE6F1] hover:text-[#B82D6F] active:translate-y-0.5 sm:text-sm"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>

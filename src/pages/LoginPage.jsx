@@ -8,7 +8,7 @@ import AuthField from '../components/auth/AuthField';
 import GameButton from '../components/common/GameButton';
 import { auth } from '../firebase/firebase';
 import { mapFirebaseAuthError, useAuth } from '../context/AuthContext';
-import { isValidThemeId } from '../themes/themesConfig';
+import { resolveOnboardingRoute } from '../themes/themesConfig';
 
 function GoogleLogoIcon() {
   return (
@@ -45,7 +45,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!authLoading && isAuthenticated && !isSubmitting && profile) {
-      navigate(isValidThemeId(profile.theme) ? '/' : '/choose-theme', {
+      navigate(resolveOnboardingRoute(profile), {
         replace: true,
       });
     }
@@ -68,10 +68,7 @@ export default function LoginPage() {
     setIsSubmitting(true);
     try {
       const loggedInProfile = await login({ email, password });
-      navigate(
-        isValidThemeId(loggedInProfile?.theme) ? '/' : '/choose-theme',
-        { replace: true }
-      );
+      navigate(resolveOnboardingRoute(loggedInProfile), { replace: true });
     } catch (err) {
       setError(mapFirebaseAuthError(err));
     } finally {

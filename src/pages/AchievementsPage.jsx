@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Check, Lock, Sparkles } from 'lucide-react';
 import GameShell from '../components/layout/GameShell';
 import ThemeBackdrop from '../components/themes/ThemeBackdrop';
+import { StarSparkleIcon } from '../components/common/GameIcon';
 import { ACHIEVEMENT_CATEGORIES } from '../data/achievementsData';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -80,7 +81,7 @@ export default function AchievementsPage() {
           <div
             role="tablist"
             aria-label="Achievement categories"
-            className="flex flex-wrap items-center gap-2"
+            className="flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap"
           >
             {ACHIEVEMENT_CATEGORIES.map((cat) => {
               const isActive = activeCategory === cat.id;
@@ -94,7 +95,7 @@ export default function AchievementsPage() {
                     playSound('click');
                     setActiveCategory(cat.id);
                   }}
-                  className={`inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-4 py-1.5 font-[var(--font-display)] text-sm font-semibold transition-all duration-150 ${
+                  className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 py-1.5 font-[var(--font-display)] text-sm font-semibold transition-all duration-150 ${
                     isActive
                       ? 'border-[#E7B5D4] bg-[#F8EBF6] text-[#9A235C] shadow-[0_4px_14px_-4px_rgba(217,67,139,0.2)]'
                       : 'border-[#E5DAFA] bg-[#FFFDF9]/88 text-[#6C5591] hover:bg-[#FAF5FF]'

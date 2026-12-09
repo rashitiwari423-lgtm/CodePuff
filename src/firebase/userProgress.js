@@ -23,6 +23,8 @@ export const DEFAULT_USER_PROFILE = {
   xp: 0,
   coins: 0,
   totalCoinsEarned: 0,
+  bonusStars: 0,
+  spentStars: 0,
   gems: 12,
   hearts: 5,
   lastHeartUpdate: null,
@@ -401,21 +403,26 @@ export async function claimAchievementReward({ uid, achievementId, rewardXp }) {
 /**
  * Updates editable profile fields (display name and starter character) on users/{uid}.
  */
-export async function updateUserProfileInfo({ uid, name, character }) {
+export async function updateUserProfileInfo({ uid, name, character, buddySelected = true }) {
   const trimmedName = name?.trim() || 'Coder';
   const nextCharacter = character || 'bunny';
   const userRef = doc(db, 'users', uid);
 
-  await updateDoc(userRef, {
-    name: trimmedName,
-    character: nextCharacter,
-  });
+  await setDoc(
+    userRef,
+    {
+      name: trimmedName,
+      character: nextCharacter,
+      buddySelected: Boolean(buddySelected),
+    },
+    { merge: true }
+  );
 
   if (auth.currentUser) {
     await updateProfile(auth.currentUser, { displayName: trimmedName });
   }
 
-  return { name: trimmedName, character: nextCharacter };
+  return { name: trimmedName, character: nextCharacter, buddySelected: Boolean(buddySelected) };
 }
 
 /**
@@ -428,10 +435,11 @@ export async function saveUserTheme({ uid, themeId }) {
 }
 
 /**
- * Atomically deducts coins from users/{uid} and records item ownership in
- * users/{uid}/inventory/{item.id}. Prevents double purchases & negative balance.
+ * Atomically deducts spendable stars from users/{uid} (with level-earned fallback)
+ * and records item ownership in users/{uid}/inventory/{item.id}.
+ * Prevents double purchases & negative balance.
  */
-export async function purchaseShopItem({ uid, item }) {
+export async function purchaseShopItem({ uid, item, levelStars = 0 }) {
   const userRef = doc(db, 'users', uid);
   const itemRef = doc(db, 'users', uid, 'inventory', item.id);
 
@@ -447,18 +455,22 @@ export async function purchaseShopItem({ uid, item }) {
       ? { ...DEFAULT_USER_PROFILE, ...userSnap.data() }
       : { ...DEFAULT_USER_PROFILE, uid };
 
-    const currentCoins = userData.coins || 0;
-    if (currentCoins < item.price) {
-      return { ok: false, reason: 'insufficient_coins' };
+    const earnedStars = Math.max(0, Number(levelStars || 0) + Number(userData.bonusStars || 0));
+    const currentSpent = Math.max(0, Number(userData.spentStars || 0));
+    const spendableStars = Math.max(0, earnedStars - currentSpent);
+    const price = Math.max(0, Number(item.price || 0));
+
+    if (spendableStars < price) {
+      return { ok: false, reason: 'insufficient_stars' };
     }
 
-    const nextCoins = currentCoins - item.price;
+    const nextSpentStars = currentSpent + price;
 
     transaction.set(
       userRef,
       {
         ...userData,
-        coins: nextCoins,
+        spentStars: nextSpentStars,
       },
       { merge: true }
     );
@@ -469,7 +481,7 @@ export async function purchaseShopItem({ uid, item }) {
         itemId: item.id,
         category: item.category || 'decorations',
         purchased: true,
-        equipped: true,
+        equipped: false,
         [item.id]: true,
         owned: true,
         purchasedAt: serverTimestamp(),
@@ -481,11 +493,38 @@ export async function purchaseShopItem({ uid, item }) {
       ok: true,
       profile: {
         ...userData,
-        coins: nextCoins,
+        spentStars: nextSpentStars,
       },
       itemId: item.id,
     };
   });
+}
+
+/**
+ * Persists earned bonus stars (e.g. Room Care jobs / Round stars) on users/{uid}.
+ */
+export async function awardUserBonusStars({ uid, delta }) {
+  if (!uid || !delta || delta <= 0) return null;
+  const userRef = doc(db, 'users', uid);
+  return runTransaction(db, async (transaction) => {
+    const snap = await transaction.get(userRef);
+    const userData = snap.exists()
+      ? { ...DEFAULT_USER_PROFILE, ...snap.data() }
+      : { ...DEFAULT_USER_PROFILE, uid };
+    const nextBonus = Math.max(0, Number(userData.bonusStars || 0) + Number(delta));
+    transaction.set(userRef, { bonusStars: nextBonus }, { merge: true });
+    return { ...userData, bonusStars: nextBonus };
+  });
+}
+
+/**
+ * Persists equipped buddy items map onto users/{uid}.backpackEquipped.
+ */
+export async function saveUserEquippedItems({ uid, equippedItems }) {
+  if (!uid) return equippedItems;
+  const userRef = doc(db, 'users', uid);
+  await setDoc(userRef, { backpackEquipped: equippedItems }, { merge: true });
+  return equippedItems;
 }
 
 /**
@@ -944,4 +983,60 @@ export async function saveBossVictory({
       };
     });
   }
+}
+
+/**
+ * Atomically claims a Unit Map Treasure Chest reward once on users/{uid},
+ * adding bonusStars & coins using the existing Firebase user document.
+ */
+export async function claimUnitTreasureTx({
+  uid,
+  worldId,
+  bonusStars = 25,
+  coinsReward = 25,
+}) {
+  const userRef = doc(db, 'users', uid);
+
+  return runTransaction(db, async (transaction) => {
+    const userSnap = await transaction.get(userRef);
+    const userData = userSnap.exists()
+      ? { ...DEFAULT_USER_PROFILE, ...userSnap.data() }
+      : { ...DEFAULT_USER_PROFILE, uid };
+
+    const existingMap = userData.claimedUnitTreasures || {};
+    if (existingMap[worldId]) {
+      return { ok: false, reason: 'already_claimed', profile: userData };
+    }
+
+    const nextBonusStars = (userData.bonusStars || 0) + bonusStars;
+    const nextCoins = (userData.coins || 0) + coinsReward;
+    const nextTotalCoins = Math.max(userData.totalCoinsEarned || 0, userData.coins || 0) + coinsReward;
+    const nextMap = {
+      ...existingMap,
+      [worldId]: Date.now(),
+    };
+
+    transaction.set(
+      userRef,
+      {
+        ...userData,
+        bonusStars: nextBonusStars,
+        coins: nextCoins,
+        totalCoinsEarned: nextTotalCoins,
+        claimedUnitTreasures: nextMap,
+      },
+      { merge: true }
+    );
+
+    return {
+      ok: true,
+      profile: {
+        ...userData,
+        bonusStars: nextBonusStars,
+        coins: nextCoins,
+        totalCoinsEarned: nextTotalCoins,
+        claimedUnitTreasures: nextMap,
+      },
+    };
+  });
 }

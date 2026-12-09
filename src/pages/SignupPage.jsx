@@ -7,7 +7,7 @@ import AuthField from '../components/auth/AuthField';
 import { STARTER_CHARACTERS } from '../components/auth/StarterCharacterIcons';
 import GameButton from '../components/common/GameButton';
 import { mapFirebaseAuthError, useAuth } from '../context/AuthContext';
-import { isValidThemeId } from '../themes/themesConfig';
+import { isValidThemeId, resolveOnboardingRoute } from '../themes/themesConfig';
 
 export default function SignupPage() {
   const navigate = useNavigate();
@@ -23,7 +23,7 @@ export default function SignupPage() {
 
   useEffect(() => {
     if (!authLoading && isAuthenticated && !isSubmitting && profile) {
-      navigate(isValidThemeId(profile.theme) ? '/' : '/choose-theme', {
+      navigate(resolveOnboardingRoute(profile), {
         replace: true,
       });
     }
@@ -66,7 +66,7 @@ export default function SignupPage() {
         character: selectedCharacterId,
       });
       navigate(
-        isValidThemeId(createdProfile?.theme) ? '/' : '/choose-theme',
+        isValidThemeId(createdProfile?.theme) ? '/' : '/choose-buddy',
         { replace: true }
       );
     } catch (err) {

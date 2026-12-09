@@ -422,6 +422,77 @@ export function BugBossArt({ className = 'w-full h-auto' }) {
   );
 }
 
+export function MagicCodeLabArt({ className = 'w-full h-auto' }) {
+  return (
+    <svg
+      viewBox="0 0 280 215"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      {/* Floating Rock Base */}
+      <path
+        d="M38 134C46 164 84 194 142 197C200 194 238 164 244 134L216 125H64L38 134Z"
+        fill="#A491BC"
+        stroke="#45315D"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      {/* Grassy Aqua-Lavender Platform */}
+      <ellipse cx="141" cy="128" rx="108" ry="30" fill="#B5E5E0" stroke="#45315D" strokeWidth="3" />
+      <ellipse cx="141" cy="123" rx="92" ry="21" fill="#D2F3EF" />
+
+      {/* Coding Flag */}
+      <line x1="194" y1="30" x2="194" y2="108" stroke="#45315D" strokeWidth="3" strokeLinecap="round" />
+      <path
+        d="M194 32H236L227 44L236 56H194V32Z"
+        fill="#52B2F5"
+        stroke="#45315D"
+        strokeWidth="2.6"
+        strokeLinejoin="round"
+      />
+      <text
+        x="213"
+        y="48"
+        textAnchor="middle"
+        fill="#FFFFFF"
+        fontSize="11"
+        fontWeight="800"
+        fontFamily="Fredoka, sans-serif"
+      >
+        {'</>'}
+      </text>
+
+      {/* Cute Giant Magic Coding Laptop */}
+      <rect x="86" y="48" width="96" height="66" rx="12" fill="#7A61A8" stroke="#45315D" strokeWidth="3" />
+      <rect x="94" y="56" width="80" height="50" rx="7" fill="#2E2147" />
+      <text
+        x="134"
+        y="86"
+        textAnchor="middle"
+        fill="#FFD66B"
+        fontSize="20"
+        fontWeight="800"
+        fontFamily="monospace"
+      >
+        {'{✨}'}
+      </text>
+      <path
+        d="M72 114H196L184 128H84L72 114Z"
+        fill="#B9A0F5"
+        stroke="#45315D"
+        strokeWidth="2.8"
+        strokeLinejoin="round"
+      />
+
+      {/* Glowing Sky Crystals */}
+      <path d="M56 122L62 98L69 122L62 127L56 122Z" fill="#8BD0FA" stroke="#36629B" strokeWidth="2" />
+      <path d="M214 122L220 100L226 122L220 127L214 122Z" fill="#FF98C3" stroke="#9A2D63" strokeWidth="2" />
+    </svg>
+  );
+}
+
 export function WorldArtById({ worldId, className = 'w-full h-auto' }) {
   switch (worldId) {
     case 'logic-garden':
@@ -434,6 +505,8 @@ export function WorldArtById({ worldId, className = 'w-full h-auto' }) {
       return <AlgorithmCastleArt className={className} />;
     case 'bug-boss-arena':
       return <BugBossArt className={className} />;
+    case 'magic-code-lab':
+      return <MagicCodeLabArt className={className} />;
     default:
       return <LogicGardenArt className={className} />;
   }

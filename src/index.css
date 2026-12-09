@@ -291,6 +291,54 @@
   animation: puff-bush-shake 0.55s ease-in-out 2;
 }
 
+@keyframes puff-pip-breathe {
+  0%,
+  100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  50% {
+    transform: translateY(-3px) scaleY(1.02);
+  }
+}
+
+@keyframes puff-cta-glow {
+  0%,
+  100% {
+    transform: translateY(0px);
+    filter: brightness(1);
+  }
+  50% {
+    transform: translateY(-2px);
+    filter: brightness(1.04);
+  }
+}
+
+@keyframes puff-eye-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.12);
+  }
+}
+
+.animate-puff-pip-breathe {
+  transform-origin: center bottom;
+  animation: puff-pip-breathe 3.6s ease-in-out infinite;
+}
+
+.animate-puff-cta-glow {
+  animation: puff-cta-glow 3.2s ease-in-out infinite;
+}
+
+.animate-puff-eye-blink {
+  transform-origin: center center;
+  transform-box: fill-box;
+  animation: puff-eye-blink 4.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-puff-float,
   .animate-puff-float-slow,
@@ -300,7 +348,10 @@
   .animate-puff-plant-sway,
   .animate-puff-talking-bob,
   .animate-puff-butterfly,
-  .animate-puff-ear-bounce {
+  .animate-puff-ear-bounce,
+  .animate-puff-pip-breathe,
+  .animate-puff-cta-glow,
+  .animate-puff-eye-blink {
     animation: none !important;
   }
 }

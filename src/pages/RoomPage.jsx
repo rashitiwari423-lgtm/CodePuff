@@ -1,15 +1,15 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Sparkles } from 'lucide-react';
-import GameShell from '../components/layout/GameShell';
+import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ShoppingBag, Sparkles, Star } from 'lucide-react';
 import RoomScene from '../components/room/RoomScene';
 import RoomDecorationShelf from '../components/room/RoomDecorationShelf';
 import CustomizationPanel from '../components/room/CustomizationPanel';
-import { CoinIcon } from '../components/common/GameIcon';
-import ThemeBackdrop from '../components/themes/ThemeBackdrop';
-import {
-  DEFAULT_EQUIPPED_ITEMS,
-  normalizeEquippedItems,
-} from '../data/backpackItems';
+import RoomCareView from '../components/room/RoomCareView';
+import PdfBottomNav from '../components/layout/PdfBottomNav';
+import PdfDesktopHeader from '../components/layout/PdfDesktopHeader';
+import { TinyBunnyIcon } from '../components/common/GameIcon';
+import { useTheme } from '../context/ThemeContext';
+import { useEquipment } from '../context/EquipmentContext';
 import {
   DEFAULT_WALLPAPER_ID,
   DEFAULT_WINDOW_ID,
@@ -30,35 +30,23 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useSound } from '../hooks/useSound';
 
-function readSyncedBackpackEquipped(uid, profileEquipped) {
-  const v2Key = `wonderpuff_backpack_equipped_v2_${uid || 'guest'}`;
-  const legacyKey = `wonderpuff_backpack_equipped_${uid || 'guest'}`;
-
-  try {
-    const savedV2 = localStorage.getItem(v2Key);
-    if (savedV2) {
-      return normalizeEquippedItems(JSON.parse(savedV2));
-    }
-    const savedLegacy = localStorage.getItem(legacyKey);
-    if (savedLegacy) {
-      return normalizeEquippedItems(JSON.parse(savedLegacy));
-    }
-  } catch {
-    // Fallback below
-  }
-
-  if (profileEquipped) {
-    return normalizeEquippedItems(profileEquipped);
-  }
-  return { ...DEFAULT_EQUIPPED_ITEMS };
-}
-
 export default function RoomPage({ defaultOpen = false }) {
-  const { user, profile, inventory, purchaseItem } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { user, authLoading, addBonusStars } = useAuth();
+  const { theme, activeBuddy } = useTheme();
+  const {
+    equippedItems,
+    ownedItems: eqOwnedItems,
+    starsBalance,
+    buyItem,
+  } = useEquipment();
   const { showToast } = useToast();
   const { playSound } = useSound();
 
   const uid = user?.uid || null;
+  const initialDecorate = defaultOpen || searchParams.get('tab') === 'decorate';
+  const [roomTab, setRoomTab] = useState(initialDecorate ? 'decorate' : 'care');
 
   const [roomOwnedItems, setRoomOwnedItems] = useState(() =>
     getDefaultOwnedItems()
@@ -83,41 +71,24 @@ export default function RoomPage({ defaultOpen = false }) {
   const [isPipReacting, setIsPipReacting] = useState(false);
   const [pipReactionKey, setPipReactionKey] = useState(0);
   const [interactionMessage, setInteractionMessage] = useState(
-    'Tap Pip, the lamp, or bookshelf to interact! ✨'
-  );
-
-  const [equippedItems, setEquippedItems] = useState(() =>
-    readSyncedBackpackEquipped(uid, profile?.backpackEquipped)
+    'Tap your buddy, the lamp, or bookshelf to interact! ✨'
   );
 
   const placedTimerRef = useRef(null);
   const pipTimerRef = useRef(null);
 
-  // Merge room starter ownership with live Firestore Shop inventory
-  const ownedItems = { ...roomOwnedItems, ...inventory };
-  const coins = user ? (profile?.coins ?? 0) : 0;
+  // Merge room starter ownership with live unified Shop + Backpack inventory
+  const ownedItems = { ...roomOwnedItems, ...eqOwnedItems };
 
   useEffect(() => {
     setIsCustomizing(defaultOpen);
   }, [defaultOpen]);
 
-  // Keep Pip's Room appearance synced with Backpack equipment changes
-  const refreshEquipped = useCallback(() => {
-    setEquippedItems(readSyncedBackpackEquipped(uid, profile?.backpackEquipped));
-  }, [uid, profile?.backpackEquipped]);
-
   useEffect(() => {
-    refreshEquipped();
-  }, [refreshEquipped]);
-
-  useEffect(() => {
-    window.addEventListener('storage', refreshEquipped);
-    window.addEventListener('focus', refreshEquipped);
-    return () => {
-      window.removeEventListener('storage', refreshEquipped);
-      window.removeEventListener('focus', refreshEquipped);
-    };
-  }, [refreshEquipped]);
+    if (searchParams.get('tab') === 'decorate') {
+      setRoomTab('decorate');
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     return () => {
@@ -260,26 +231,9 @@ export default function RoomPage({ defaultOpen = false }) {
   const handleBuyAndKeep = async (item) => {
     if (ownedItems[item.id]) return;
 
-    if (!user) {
-      showToast({
-        type: 'warning',
-        message: 'Please log in to buy & save room items! 🌸',
-      });
-      return;
-    }
-
-    if (coins < item.price) {
-      playSound('wrong');
-      showToast({
-        type: 'warning',
-        message: 'Not enough coins yet! Complete a quest to earn more! 💗',
-      });
-      return;
-    }
-
     setPurchasingItemId(item.id);
     try {
-      const res = await purchaseItem(item);
+      const res = await buyItem(item);
       if (res.ok) {
         playSound('purchase');
         showToast({
@@ -308,15 +262,17 @@ export default function RoomPage({ defaultOpen = false }) {
           triggerPipReaction();
           await persistLayout({ placedItems: nextPlaced });
         }
-      } else if (res.reason === 'insufficient_coins') {
+      } else if (res.reason === 'insufficient_stars' || res.reason === 'insufficient_coins') {
         playSound('wrong');
-        showToast({ type: 'warning', message: 'Not enough coins! 💗' });
+        showToast({
+          type: 'warning',
+          message: res.message || 'Keep exploring to earn more stars! ⭐',
+        });
       }
-    } catch (err) {
-      console.error('Room purchase failed:', err);
+    } catch {
       showToast({
-        type: 'error',
-        message: 'Something went wrong. Please try again 💗',
+        type: 'warning',
+        message: 'Keep exploring to earn more stars! ⭐',
       });
     } finally {
       setPurchasingItemId(null);
@@ -364,128 +320,200 @@ export default function RoomPage({ defaultOpen = false }) {
     (i) => i.id === effectiveWallpaperId
   );
   const windowItem = ROOM_ITEMS_CATALOG.find((i) => i.id === effectiveWindowId);
+  const totalStarsDisplay = starsBalance;
+  const pdf = theme.pdf || {};
+  const isSpace = theme.id === 'space';
+  const activeTabBg = pdf.accentColor || '#EC4899';
+
+  if (authLoading) {
+    return (
+      <div
+        className="flex min-h-screen w-full items-center justify-center px-4 pb-24"
+        style={{ backgroundColor: pdf.pageBg || '#F7EEFC' }}
+      >
+        <div className="flex items-center gap-3 rounded-full bg-white px-6 py-3 shadow-md">
+          <TinyBunnyIcon className="h-8 w-8 animate-pulse" />
+          <span className="font-[var(--font-display)] text-base font-extrabold text-[#231D3F]">
+            Opening {activeBuddy.name}&apos;s Room...
+          </span>
+        </div>
+        <PdfBottomNav />
+      </div>
+    );
+  }
 
   return (
-    <GameShell>
-      <div className="wp-themed-page-bg relative flex flex-1 flex-col overflow-x-hidden bg-[#F7ECFC]">
-        <ThemeBackdrop variant="page" />
-        <div className="relative z-10 mx-auto flex w-full max-w-[1260px] flex-1 flex-col gap-3.5 px-4 py-4 lg:px-6">
-          {/* Header Row */}
-          <header className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#F4C2DA] bg-[#FFFDF9] text-2xl shadow-2xs">
-                🏠
-              </div>
-              <div>
-                <h1 className="font-[var(--font-display)] text-2xl font-bold text-[#45315D] md:text-[1.75rem]">
-                  My Room
-                </h1>
-                <p className="text-xs font-semibold text-[#6F5893] md:text-sm">
-                  Decorate Pip&apos;s room and make it your own! ✨
-                </p>
-              </div>
-            </div>
+    <div
+      className="relative flex min-h-screen w-full flex-col overflow-x-hidden pb-24 transition-colors duration-300 md:pb-10"
+      style={{ backgroundColor: pdf.pageBg || '#F7EEFC' }}
+    >
+      <PdfDesktopHeader />
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#EAE0F8] bg-[#FFFDF9] px-4 py-1.5 shadow-2xs"
-                title="Available Coins"
-              >
-                <CoinIcon className="h-4.5 w-4.5 shrink-0" />
-                <span className="font-[var(--font-display)] text-sm font-bold tabular-nums text-[#45315D]">
-                  {coins}
-                </span>
-              </div>
-
+      <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-3.5 px-4 pt-4 md:max-w-[1160px] md:gap-5 md:px-6 md:py-6">
+        {/* Top Row matching PDF Page 8: "[←] {Buddy}'s Room | ⭐" + Mobile 2-tab bar / Desktop inline tabs */}
+        <header className="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
                   playSound('click');
-                  setIsCustomizing(true);
+                  navigate('/');
                 }}
-                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-2xl border border-[#FFAFD5]/60 bg-gradient-to-b from-[#F05FA4] to-[#D9438B] px-5 py-2 font-[var(--font-display)] text-sm font-semibold text-white shadow-[0_8px_18px_-5px_rgba(217,67,139,0.4)] transition-all duration-150 hover:from-[#F46AAE] hover:to-[#DE4B92] active:scale-95"
+                aria-label="Back to Home"
+                data-theme-isolated="true"
+                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-[#231D3F] shadow-xs transition-transform active:scale-95 md:hidden"
               >
-                <Sparkles className="h-4 w-4" />
-                <span>✨ Customize</span>
+                <ArrowLeft className="h-4.5 w-4.5" strokeWidth={2.6} />
               </button>
-            </div>
-          </header>
 
-          {/* Room Progress Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#DFD1F5] bg-[#FFFDF9]/92 px-4 py-2.5 shadow-2xs">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="rounded-full border border-[#F0D58C] bg-[#FFF8DF] px-3 py-1 font-[var(--font-display)] text-xs font-bold text-[#8E5912]">
-                🏠 Room Level {roomLevel}
-              </span>
-              <span className="rounded-full border border-[#F2C6DC] bg-[#FFF5FA] px-3 py-1 font-[var(--font-display)] text-xs font-bold text-[#9A235C]">
-                🌸 {placedItems.length} / {TOTAL_ROOM_DECORATION_SLOTS} Decorations
-              </span>
+              <h1
+                className="truncate font-[var(--font-display)] text-xl font-extrabold md:text-2xl"
+                style={{ color: isSpace ? '#FFFFFF' : '#231D3F' }}
+              >
+                {activeBuddy.name}&apos;s Room
+              </h1>
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <span className="text-xs font-bold text-[#5B3E82]">
-                ✨ {stylePercent}% Room Style
-              </span>
-              <div className="h-2.5 w-28 overflow-hidden rounded-full bg-[#EFE6FC]">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#EC549D] to-[#9B7CF6] transition-all duration-300"
-                  style={{ width: `${stylePercent}%` }}
-                />
-              </div>
+            <div
+              data-theme-isolated="true"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-extrabold text-[#231D3F] shadow-xs md:hidden"
+            >
+              <Star className="h-3.5 w-3.5 fill-[#F59E0B] text-[#F59E0B]" />
+              <span className="tabular-nums">{totalStarsDisplay}</span>
             </div>
           </div>
 
-          {/* Main Large Interactive Bedroom Scene */}
-          <RoomScene
-            itemsCatalog={ROOM_ITEMS_CATALOG}
-            placedItems={placedItems}
-            previewItems={previewState.items}
-            wallpaperItem={wallpaperItem}
-            windowItem={windowItem}
-            itemPositions={itemPositions}
-            equippedItems={equippedItems}
-            lampLit={lampLit}
-            justPlacedId={justPlacedId}
-            isPipReacting={isPipReacting}
-            pipReactionKey={pipReactionKey}
-            interactionMessage={interactionMessage}
-            onInteractCharacter={handleInteractCharacter}
-            onInteractItem={handleInteractItem}
-          />
+          <div data-theme-isolated="true" className="flex shrink-0 items-center justify-between gap-2 md:justify-end">
+            <div className="hidden items-center gap-1 rounded-full bg-white px-3 py-1.5 text-sm font-extrabold text-[#231D3F] shadow-xs md:inline-flex">
+              <Star className="h-4 w-4 fill-[#F59E0B] text-[#F59E0B]" />
+              <span className="tabular-nums">{totalStarsDisplay}</span>
+            </div>
 
-          {/* Horizontal Scrollable Room Tabs & Decoration Cards */}
-          <RoomDecorationShelf
-            itemsCatalog={ROOM_ITEMS_CATALOG}
-            ownedItems={ownedItems}
-            placedItems={placedItems}
-            activeWallpaper={wallpaper}
-            activeWindow={windowId}
-            purchasingItemId={purchasingItemId}
-            onToggleEquip={handleToggleEquip}
-            onBuyAndKeep={handleBuyAndKeep}
-            onSelectCategorySound={() => playSound('click')}
-          />
+            <div className="grid w-full grid-cols-2 rounded-full bg-white p-1 shadow-xs md:inline-flex md:w-auto md:p-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  playSound('click');
+                  setRoomTab('care');
+                }}
+                className={`cursor-pointer rounded-full px-3 py-1.5 font-[var(--font-display)] text-xs font-extrabold transition-colors md:px-4 md:text-sm ${
+                  roomTab === 'care' ? 'text-white' : 'text-[#5E5278]'
+                }`}
+                style={roomTab === 'care' ? { backgroundColor: activeTabBg } : undefined}
+              >
+                🧹 Care
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playSound('click');
+                  setRoomTab('decorate');
+                }}
+                className={`cursor-pointer rounded-full px-3 py-1.5 font-[var(--font-display)] text-xs font-extrabold transition-colors md:px-4 md:text-sm ${
+                  roomTab === 'decorate' ? 'text-white' : 'text-[#5E5278]'
+                }`}
+                style={roomTab === 'decorate' ? { backgroundColor: activeTabBg } : undefined}
+              >
+                🛋️ Decorate
+              </button>
+            </div>
+          </div>
+        </header>
 
-          {/* Cute Child-Friendly Customize Modal */}
-          <CustomizationPanel
-            isOpen={isCustomizing}
-            onClose={() => setIsCustomizing(false)}
-            itemsCatalog={ROOM_ITEMS_CATALOG}
-            ownedItems={ownedItems}
+        {roomTab === 'care' ? (
+          <RoomCareView
             placedItems={placedItems}
-            activeWallpaper={wallpaper}
-            activeWindow={windowId}
-            previewState={previewState}
-            itemPositions={itemPositions}
-            purchasingItemId={purchasingItemId}
-            onToggleEquip={handleToggleEquip}
-            onTogglePreview={handleTogglePreview}
-            onBuyAndKeep={handleBuyAndKeep}
-            onSetItemSlot={handleSetItemSlot}
-            onClearPreviews={handleClearPreviews}
+            onAwardStars={(delta) => addBonusStars(delta)}
+            onSwitchToDecorate={() => {
+              playSound('click');
+              setRoomTab('decorate');
+            }}
           />
-        </div>
+        ) : (
+          <div data-theme-isolated="true" className="flex flex-col gap-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-4 py-2.5 shadow-xs">
+              <span className="font-[var(--font-display)] text-xs font-extrabold text-[#231D3F]">
+                🏠 Level {roomLevel} &bull; ✨ {stylePercent}% Styled
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSound('click');
+                    navigate('/shop');
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#FFF5FA] px-3 py-1.5 font-[var(--font-display)] text-xs font-extrabold text-[#B82D6F] ring-1 ring-[#F4B3D1] active:scale-95"
+                >
+                  <ShoppingBag className="h-3.5 w-3.5" />
+                  <span>Shop</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSound('click');
+                    setIsCustomizing(true);
+                  }}
+                  style={{ backgroundColor: activeTabBg }}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full px-3.5 py-1.5 font-[var(--font-display)] text-xs font-bold text-white shadow-xs active:scale-95"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>Customize</span>
+                </button>
+              </div>
+            </div>
+
+            <RoomScene
+              itemsCatalog={ROOM_ITEMS_CATALOG}
+              placedItems={placedItems}
+              previewItems={previewState.items}
+              wallpaperItem={wallpaperItem}
+              windowItem={windowItem}
+              itemPositions={itemPositions}
+              equippedItems={equippedItems}
+              lampLit={lampLit}
+              justPlacedId={justPlacedId}
+              isPipReacting={isPipReacting}
+              pipReactionKey={pipReactionKey}
+              interactionMessage={interactionMessage}
+              onInteractCharacter={handleInteractCharacter}
+              onInteractItem={handleInteractItem}
+            />
+
+            <RoomDecorationShelf
+              itemsCatalog={ROOM_ITEMS_CATALOG}
+              ownedItems={ownedItems}
+              placedItems={placedItems}
+              activeWallpaper={wallpaper}
+              activeWindow={windowId}
+              purchasingItemId={purchasingItemId}
+              onToggleEquip={handleToggleEquip}
+              onBuyAndKeep={handleBuyAndKeep}
+              onSelectCategorySound={() => playSound('click')}
+            />
+
+            <CustomizationPanel
+              isOpen={isCustomizing}
+              onClose={() => setIsCustomizing(false)}
+              itemsCatalog={ROOM_ITEMS_CATALOG}
+              ownedItems={ownedItems}
+              placedItems={placedItems}
+              activeWallpaper={wallpaper}
+              activeWindow={windowId}
+              previewState={previewState}
+              itemPositions={itemPositions}
+              purchasingItemId={purchasingItemId}
+              onToggleEquip={handleToggleEquip}
+              onTogglePreview={handleTogglePreview}
+              onBuyAndKeep={handleBuyAndKeep}
+              onSetItemSlot={handleSetItemSlot}
+              onClearPreviews={handleClearPreviews}
+            />
+          </div>
+        )}
       </div>
-    </GameShell>
+
+      <PdfBottomNav />
+    </div>
   );
 }

@@ -1,67 +1,81 @@
 import React, { useEffect, useState } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, Sparkles } from 'lucide-react';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Check } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { useSound } from '../hooks/useSound';
+import { getThemeBuddy } from '../data/buddiesData';
 import { getThemeById, isValidThemeId } from '../themes/themesConfig';
-import { PipArtwork } from '../components/home/PipCompanion';
-import BrandLogo from '../components/common/BrandLogo';
-import { ThemeArtById } from '../components/themes/ThemeArtwork';
-import ThemeLivePreview from '../components/themes/ThemeLivePreview';
-import ThemeBackdrop from '../components/themes/ThemeBackdrop';
+import { BuddyCharacter, BuddyPortrait } from '../components/characters/BuddyCharacter';
+import ThemeSceneGround from '../components/themes/ThemeSceneGround';
 
+/**
+ * Onboarding Step 3 ("My theme") matching the attached visual flow:
+ * PICK YOUR BUDDY -> CHOOSE THEME -> SAVE -> HOME.
+ */
 export default function ThemeSelectionPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const isChangeMode = searchParams.get('change') === '1';
+  const fromOnboarding = Boolean(location.state?.fromOnboarding);
 
   const { profile, authLoading } = useAuth();
-  const { themes, hasSavedTheme, selectAndSaveTheme } = useTheme();
+  const {
+    themeId,
+    themes,
+    hasSavedTheme,
+    selectAndSaveTheme,
+    activeBuddyId,
+    activeBuddy,
+    playerName,
+  } = useTheme();
   const { showToast } = useToast();
   const { playSound } = useSound();
 
-  const [selectedThemeId, setSelectedThemeId] = useState(() =>
-    isChangeMode && isValidThemeId(profile?.theme) ? profile.theme : null
-  );
-  const [selectionBounceKey, setSelectionBounceKey] = useState(0);
-  const [pipHopKey, setPipHopKey] = useState(0);
+  const [selectedThemeId, setSelectedThemeId] = useState(() => {
+    if (isValidThemeId(profile?.theme)) return profile.theme;
+    if (isValidThemeId(themeId)) return themeId;
+    return 'hero';
+  });
   const [isSaving, setIsSaving] = useState(false);
 
-  // If entering Change Mode after profile hydrates, pre-fill current theme
   useEffect(() => {
-    if (isChangeMode && !selectedThemeId && isValidThemeId(profile?.theme)) {
+    if (isValidThemeId(profile?.theme) && isChangeMode) {
       setSelectedThemeId(profile.theme);
     }
-  }, [isChangeMode, profile?.theme, selectedThemeId]);
+  }, [isChangeMode, profile?.theme]);
 
-  // Do not show theme selection again automatically if user already has a saved theme
-  if (!authLoading && hasSavedTheme && !isChangeMode) {
+  // Do not show onboarding automatically on subsequent logins if user already saved a theme
+  // unless they explicitly came from Pick Your Buddy or ?change=1.
+  if (!authLoading && hasSavedTheme && !isChangeMode && !fromOnboarding) {
     return <Navigate to="/" replace />;
   }
 
-  const activePreviewTheme = selectedThemeId
-    ? getThemeById(selectedThemeId)
-    : null;
+  const activeThemeObj = getThemeById(selectedThemeId);
+  const topRowThemes = themes.slice(0, 3); // Bunny, Hero, Unicorn
+  const bottomRowThemes = themes.slice(3, 5); // Space, Ocean
+  const isSpace = activeThemeObj.id === 'space';
 
-  const handleSelectCard = (themeId) => {
+  const handleBack = () => {
     playSound('click');
-    setSelectedThemeId(themeId);
-    setSelectionBounceKey((k) => k + 1);
-    setPipHopKey((k) => k + 1);
+    if (isChangeMode) {
+      navigate('/profile');
+    } else {
+      navigate('/choose-buddy');
+    }
   };
 
-  const handleConfirm = async () => {
+  const handleSaveAndContinue = async () => {
     if (!selectedThemeId || isSaving) return;
     setIsSaving(true);
     try {
       await selectAndSaveTheme(selectedThemeId);
       playSound('correct');
-      const chosen = getThemeById(selectedThemeId);
       showToast({
         type: 'success',
-        message: `${chosen.emoji} ${chosen.name} style is ready!`,
+        message: `${activeThemeObj.emoji} ${activeThemeObj.name} theme & ${activeBuddy.name} saved!`,
       });
       navigate(isChangeMode ? '/profile' : '/', { replace: true });
     } catch (err) {
@@ -75,304 +89,161 @@ export default function ThemeSelectionPage() {
     }
   };
 
-  const pipSpeech = selectedThemeId
-    ? 'Yay! This looks awesome!'
-    : 'Pick your favourite style!';
+  const renderThemeCard = (item) => {
+    const isSelected = item.id === selectedThemeId;
+    const mascot = getThemeBuddy(item.id);
+    return (
+      <button
+        key={item.id}
+        type="button"
+        role="radio"
+        aria-checked={isSelected}
+        onClick={() => {
+          playSound('click');
+          setSelectedThemeId(item.id);
+        }}
+        className={`relative flex cursor-pointer flex-col items-center justify-between rounded-[1.4rem] bg-white px-2.5 pt-3 pb-2.5 text-center transition-all duration-150 active:scale-95 ${
+          isSelected
+            ? 'scale-[1.03] border-3 border-[#EC4899] shadow-[0_10px_22px_-6px_rgba(236,72,153,0.45)]'
+            : 'border-2 border-[#EDE7F6] shadow-xs hover:-translate-y-0.5'
+        }`}
+      >
+        {isSelected && (
+          <span
+            aria-hidden="true"
+            className="absolute -top-2 -right-1.5 z-20 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#22C55E] text-white shadow-sm"
+          >
+            <Check className="h-3.5 w-3.5" strokeWidth={3.2} />
+          </span>
+        )}
+
+        <BuddyPortrait
+          buddyId={mascot.id}
+          mood="happy"
+          className="h-16 w-16 rounded-2xl shadow-2xs sm:h-18 sm:w-18"
+        />
+
+        <span className="mt-2 font-[var(--font-display)] text-sm font-extrabold text-[#2B2349]">
+          {item.name}
+        </span>
+      </button>
+    );
+  };
 
   return (
     <div
-      className="relative flex min-h-screen w-full flex-col overflow-x-hidden transition-colors duration-300"
+      className="flex min-h-screen w-full items-center justify-center px-4 py-5 transition-colors duration-300 md:px-6 md:py-10"
       style={{
-        background: activePreviewTheme
-          ? activePreviewTheme.background.gradient
-          : 'linear-gradient(180deg, #FDF0F8 0%, #F7ECFC 55%, #EFF6FF 100%)',
-        color: activePreviewTheme ? activePreviewTheme.colors.text : '#45315D',
+        background:
+          activeThemeObj.background?.gradient ||
+          'linear-gradient(180deg, #EDE7FB 0%, #F7ECFE 60%, #DFF3E4 100%)',
       }}
     >
-      {/* Subtle Live Theme Backdrop Atmosphere */}
-      <ThemeBackdrop
-        variant="page"
-        overrideThemeId={selectedThemeId || 'bunny'}
-      />
-
-      {/* Minimal Top Bar */}
-      <header className="relative z-20 mx-auto flex w-full max-w-[1320px] items-center justify-between gap-3 px-4 pt-4 sm:px-6">
-        <div
-          data-theme-isolated="true"
-          className="rounded-full border border-[#E5DAFA] bg-[#FFFDF9]/90 px-3 py-1 shadow-xs backdrop-blur-xs"
-        >
-          <BrandLogo compact />
-        </div>
-
-        {isChangeMode && (
+      <div
+        data-theme-isolated="true"
+        className="flex w-full max-w-[430px] flex-col gap-5 rounded-[2rem] bg-white/92 p-5 text-[#2B2349] shadow-[0_20px_50px_-14px_rgba(30,27,75,0.2)] backdrop-blur-sm md:max-w-[920px] md:gap-6 md:rounded-[2.5rem] md:bg-white md:p-8"
+      >
+        {/* Top Back Arrow + Step 3 of 3 Progress Bar */}
+        <div className="flex items-center gap-3">
           <button
             type="button"
-            data-theme-isolated="true"
-            onClick={() => navigate('/profile')}
-            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#E5DAFA] bg-[#FFFDF9]/92 px-4 py-1.5 font-[var(--font-display)] text-sm font-bold text-[#5B3E82] shadow-xs transition-transform hover:-translate-y-0.5"
+            onClick={handleBack}
+            aria-label={isChangeMode ? 'Back to Profile' : 'Back to Pick Your Buddy'}
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E5DDF5] bg-white text-[#45315D] shadow-xs transition-transform active:scale-95"
           >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back to Profile</span>
+            <ArrowLeft className="h-4.5 w-4.5" strokeWidth={2.5} />
           </button>
-        )}
-      </header>
 
-      <main className="relative z-20 mx-auto flex w-full max-w-[1320px] flex-1 flex-col justify-center gap-6 px-4 py-5 sm:px-6 lg:py-6">
-        {/* Top Hero Row: Title + Pip Companion */}
-        <div
-          data-theme-isolated="true"
-          className="flex flex-col items-center justify-between gap-4 rounded-[2rem] border-2 border-white/75 bg-white/85 px-5 py-4 shadow-[0_12px_30px_-8px_rgba(69,49,93,0.16)] backdrop-blur-md md:flex-row md:px-8"
-        >
-          <div className="text-center md:text-left">
-            <div
-              data-theme-isolated="true"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#F4B3D1] bg-[#FFE6F1] px-3.5 py-1 text-xs font-extrabold text-[#B82D6F]"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Website Skin</span>
-            </div>
-
-            <h1
-              className="mt-2 font-[var(--font-display)] text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-[2.6rem]"
-              style={{
-                color: activePreviewTheme?.isDark ? '#1E1B4B' : '#45315D',
-              }}
-            >
-              Choose Your Style! ✨
-            </h1>
-            <p
-              className="mt-1 font-[var(--font-display)] text-base font-bold sm:text-lg"
-              style={{
-                color: activePreviewTheme?.isDark ? '#4338CA' : '#6D4D9A',
-              }}
-            >
-              How should your WonderPuff look?
-            </p>
-          </div>
-
-          {/* Existing Pip Character with Speech Bubble & Reaction Animation */}
-          <div className="flex items-center gap-3 sm:gap-4">
-            <div
-              key={`speech-${pipHopKey}`}
-              className="animate-puff-item-pop relative max-w-[210px] rounded-2xl border-2 border-[#E3D1FA] bg-[#FFFDF9] px-4 py-2.5 text-center shadow-sm"
-            >
-              <p className="font-[var(--font-display)] text-sm font-extrabold text-[#45315D] sm:text-base">
-                {pipSpeech}
-              </p>
-              <span
-                aria-hidden="true"
-                className="absolute top-1/2 -right-2 h-3.5 w-3.5 -translate-y-1/2 rotate-45 border-t-2 border-r-2 border-[#E3D1FA] bg-[#FFFDF9]"
+          <div className="flex flex-1 flex-col items-center gap-1">
+            <span className="font-[var(--font-display)] text-xs font-extrabold text-[#45315D] sm:text-sm">
+              {isChangeMode ? 'Change theme' : 'Step 3 of 3'}
+            </span>
+            <div className="h-2.5 w-full max-w-[220px] overflow-hidden rounded-full bg-[#E6DFF4]">
+              <div
+                className="h-full rounded-full bg-[#22C55E] transition-all duration-300"
+                style={{ width: '100%' }}
               />
             </div>
-
-            <div className="relative shrink-0">
-              {selectedThemeId && (
-                <span
-                  key={`pip-sparkle-${pipHopKey}`}
-                  aria-hidden="true"
-                  className="animate-puff-sparkle-pop pointer-events-none absolute -top-2 -right-1 z-20 text-xl"
-                >
-                  ✨
-                </span>
-              )}
-              <div
-                key={`pip-hop-${pipHopKey}`}
-                className={
-                  selectedThemeId ? 'animate-puff-pip-hop' : 'animate-puff-float-slow'
-                }
-              >
-                <PipArtwork
-                  className="h-auto w-[112px] drop-shadow-[0_10px_14px_rgba(69,49,93,0.18)] sm:w-[132px]"
-                  ariaLabel="Pip cheering for your style choice"
-                />
-              </div>
-            </div>
           </div>
+
+          <span className="w-9 shrink-0" aria-hidden="true" />
         </div>
 
-        {/* Main Content Grid: 5 Collectible Style Cards + Live Preview */}
-        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
-          {/* 5 Collectible Theme Cards (Responsive: 1 col mobile, 2 col tablet, 5 cards grid desktop) */}
-          <div className="xl:col-span-8">
-            <div
-              role="radiogroup"
-              aria-label="WonderPuff visual themes"
-              className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-            >
-              {themes.map((item) => {
-                const isSelected = item.id === selectedThemeId;
-                const c = item.colors;
+        {/* Heading */}
+        <div className="text-center">
+          <h1 className="font-[var(--font-display)] text-[1.75rem] font-extrabold leading-tight text-[#2B2349] md:text-3xl">
+            <span className="mr-1.5 text-[#FACC15]" aria-hidden="true">✨</span>
+            My theme
+            <span className="ml-1.5 text-[#FACC15]" aria-hidden="true">✨</span>
+          </h1>
+          <p className="mt-1 text-xs font-bold text-[#6E5C89] sm:text-sm">
+            Pick how {playerName}&apos;s world and buddy look everywhere!
+          </p>
+        </div>
 
-                return (
-                  <button
-                    key={
-                      isSelected
-                        ? `${item.id}-selected-${selectionBounceKey}`
-                        : item.id
-                    }
-                    type="button"
-                    role="radio"
-                    aria-checked={isSelected}
-                    data-theme-isolated="true"
-                    onClick={() => handleSelectCard(item.id)}
-                    className={`group relative flex min-h-[215px] cursor-pointer flex-col justify-between overflow-hidden rounded-[2rem] border-3 p-4 text-left transition-all duration-200 focus:outline-none focus-visible:ring-4 ${
-                      isSelected
-                        ? 'animate-theme-card-bounce z-10 scale-[1.03]'
-                        : 'hover:-translate-y-1 hover:shadow-lg'
-                    }`}
-                    style={{
-                      background: item.cardStyle.previewBg,
-                      borderColor: isSelected
-                        ? item.cardStyle.selectedRing
-                        : item.cardStyle.borderColor,
-                      boxShadow: isSelected
-                        ? `0 0 0 4px ${c.glowRgba}, 0 18px 34px -8px ${c.glowRgba}`
-                        : '0 10px 24px -8px rgba(69, 49, 93, 0.16)',
-                      color: c.text,
-                    }}
-                  >
-                    {/* Subtle Sparkle Pop when Selected */}
-                    {isSelected && (
-                      <>
-                        <span
-                          aria-hidden="true"
-                          className="animate-puff-sparkle-pop pointer-events-none absolute top-3 left-3 z-20 text-lg"
-                        >
-                          ✨
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className="animate-puff-sparkle-pop pointer-events-none absolute right-11 bottom-14 z-20 text-base"
-                        >
-                          ⭐
-                        </span>
-                      </>
-                    )}
-
-                    {/* Selected Checkmark Badge */}
-                    {isSelected && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute top-3 right-3 z-20 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white text-white shadow-md"
-                        style={{ backgroundColor: item.cardStyle.selectedRing }}
-                      >
-                        <Check className="h-4.5 w-4.5" strokeWidth={3.2} />
-                      </span>
-                    )}
-
-                    {/* Large Collectible Illustration */}
-                    <div className="relative flex h-[110px] w-full items-center justify-center overflow-hidden rounded-2xl border border-white/50 bg-white/35 p-2 backdrop-blur-2xs">
-                      <ThemeArtById
-                        themeId={item.id}
-                        className="h-24 w-32 transition-transform duration-200 group-hover:scale-105"
-                      />
-                    </div>
-
-                    {/* Theme Name + Short Line + Swatches */}
-                    <div className="mt-3 flex items-end justify-between gap-2">
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xl leading-none" aria-hidden="true">
-                            {item.emoji}
-                          </span>
-                          <h2
-                            className="font-[var(--font-display)] text-xl font-extrabold tracking-tight"
-                            style={{ color: c.text }}
-                          >
-                            {item.name}
-                          </h2>
-                        </div>
-                        <p
-                          className="mt-0.5 text-sm font-bold"
-                          style={{ color: c.textSecondary }}
-                        >
-                          {item.shortLine}
-                        </p>
-                      </div>
-
-                      {/* Mini Skin Palette Dots */}
-                      <div className="flex shrink-0 items-center gap-1 pb-1" aria-hidden="true">
-                        {item.decorations.swatchColors.slice(0, 3).map((hex, i) => (
-                          <span
-                            key={i}
-                            className="h-3 w-3 rounded-full border border-white/80 shadow-2xs"
-                            style={{ backgroundColor: hex }}
-                          />
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Bottom Style Indicator Pill */}
-                    <div className="mt-2.5 flex items-center justify-between">
-                      <span
-                        className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-extrabold"
-                        style={{
-                          backgroundColor: item.cardStyle.badgeBg,
-                          color: item.cardStyle.badgeText,
-                        }}
-                      >
-                        {isSelected ? '✓ Selected Style' : 'Website Look'}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
+        {/* Responsive Body: 5 Cards (3 top + 2 bottom) | Live Scenery + Save CTA */}
+        <div className="flex flex-col gap-5 md:grid md:grid-cols-12 md:items-stretch md:gap-7">
+          {/* 5 Theme Cards: 3 top + 2 centered bottom */}
+          <div
+            role="radiogroup"
+            aria-label="CodePuff visual themes"
+            className="flex flex-col justify-center gap-3.5 md:col-span-7"
+          >
+            <div className="grid grid-cols-3 gap-3">
+              {topRowThemes.map((item) => renderThemeCard(item))}
+            </div>
+            <div className="mx-auto grid w-[68%] grid-cols-2 gap-3 sm:w-[66%]">
+              {bottomRowThemes.map((item) => renderThemeCard(item))}
             </div>
           </div>
 
-          {/* Right / Bottom: Live Website Skin Preview + Let's Go! CTA */}
-          <div className="flex flex-col gap-4 xl:col-span-4">
-            <ThemeLivePreview themeId={selectedThemeId} />
+          {/* Live Theme Scenery Preview + Chosen Character + Save Button */}
+          <div className="flex flex-col justify-between gap-4 md:col-span-5">
+            <div
+              className="relative flex min-h-[210px] flex-col items-center justify-end overflow-hidden rounded-[1.75rem] border-2 border-[#E9E1F8] px-4 pt-5 pb-3 transition-colors duration-300 md:flex-1"
+              style={{
+                backgroundColor: activeThemeObj.pdf?.worldCardBg || '#BCE2FA',
+              }}
+            >
+              <ThemeSceneGround themeId={selectedThemeId} showHills />
 
-            {/* Large Primary Action Button: Disabled until a theme is selected */}
-            <div className="flex flex-col items-center gap-2">
-              <button
-                type="button"
-                disabled={!selectedThemeId || isSaving}
-                onClick={handleConfirm}
-                data-theme-isolated="true"
-                className={`flex min-h-[58px] w-full items-center justify-center gap-2 rounded-full border-2 px-8 py-4 font-[var(--font-display)] text-xl font-extrabold tracking-wide text-white transition-all duration-200 select-none ${
-                  selectedThemeId && !isSaving
-                    ? 'cursor-pointer hover:-translate-y-0.5 active:translate-y-0.5'
-                    : 'cursor-not-allowed opacity-50'
-                }`}
-                style={
-                  activePreviewTheme
-                    ? {
-                        background: activePreviewTheme.buttonStyle.gradient,
-                        borderColor: activePreviewTheme.buttonStyle.borderColor,
-                        boxShadow: `0 6px 0 ${activePreviewTheme.buttonStyle.shadowColor}, 0 14px 26px -4px ${activePreviewTheme.colors.glowRgba}`,
-                      }
-                    : {
-                        background: '#CBD5E1',
-                        borderColor: '#E2E8F0',
-                        boxShadow: '0 4px 0 #94A3B8',
-                      }
-                }
-              >
-                <span>
-                  {isSaving
-                    ? 'Saving Style...'
-                    : isChangeMode
-                      ? 'Save Style ✨'
-                      : "Let's Go! ✨"}
+              <div className="relative z-10 mb-1 flex items-center gap-2 rounded-full bg-white/92 px-3.5 py-1 shadow-xs">
+                <span className="text-sm">{activeThemeObj.emoji}</span>
+                <span className="font-[var(--font-display)] text-xs font-extrabold text-[#2B2349]">
+                  {activeThemeObj.name} Theme &bull; {activeBuddy.name}
                 </span>
-              </button>
+              </div>
 
-              {!selectedThemeId && (
-                <p
-                  className="text-center text-xs font-extrabold"
-                  style={{
-                    color: activePreviewTheme?.isDark ? '#E0E7FF' : '#5B3E82',
-                  }}
-                >
-                  Tap one of the 5 styles to unlock!
+              <div className="relative z-10 mt-1">
+                <BuddyCharacter
+                  buddyId={activeBuddyId}
+                  mood="excited"
+                  className="h-auto w-[124px] drop-shadow-[0_10px_14px_rgba(30,27,75,0.2)] md:w-[144px]"
+                />
+              </div>
+
+              {isSpace && (
+                <p className="relative z-10 mt-1 text-[11px] font-bold text-white/90">
+                  Blast off with {activeBuddy.name}!
                 </p>
               )}
             </div>
+
+            <button
+              type="button"
+              disabled={!selectedThemeId || isSaving}
+              onClick={handleSaveAndContinue}
+              className="min-h-[54px] w-full cursor-pointer rounded-full bg-[#EC4899] px-6 py-3.5 font-[var(--font-display)] text-lg font-extrabold tracking-wide text-white shadow-[0_10px_24px_-6px_rgba(236,72,153,0.55)] transition-transform hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
+            >
+              {isSaving
+                ? 'SAVING...'
+                : isChangeMode
+                  ? 'SAVE THEME'
+                  : 'SAVE & PLAY'}
+            </button>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

@@ -37,12 +37,16 @@ function BossBattleInner({ bossId }) {
   const { playSound } = useSound();
 
   const boss = getBossById(bossId);
-  const savedBoss = bossProgress?.[boss.id];
-  const isUnlocked = Boolean(progress?.[boss.requiredLevelId]?.completed);
+  const phases = Array.isArray(boss?.phases) ? boss.phases : [];
+  const savedBoss = boss ? bossProgress?.[boss.id] : null;
+  const isUnlocked = Boolean(boss && progress?.[boss.requiredLevelId]?.completed);
 
   const initialPhaseIdx = savedBoss?.defeated
     ? 0
-    : Math.min(boss.phases.length - 1, Math.max(0, (savedBoss?.currentPhase || 1) - 1));
+    : Math.min(
+        Math.max(0, phases.length - 1),
+        Math.max(0, (savedBoss?.currentPhase || 1) - 1)
+      );
 
   const [phaseIdx, setPhaseIdx] = useState(initialPhaseIdx);
   const [completedPhases, setCompletedPhases] = useState(() =>
@@ -52,12 +56,12 @@ function BossBattleInner({ bossId }) {
         ? savedBoss.completedPhases
         : Array.from({ length: initialPhaseIdx }, (_, i) => i + 1)
   );
-  const phase = boss.phases[phaseIdx] || boss.phases[0];
+  const phase = phases[phaseIdx] || phases[0];
 
   const [showIntro, setShowIntro] = useState(
     () => !savedBoss?.defeated && (!savedBoss?.currentPhase || savedBoss.currentPhase <= 1)
   );
-  const [code, setCode] = useState(phase.starterCode);
+  const [code, setCode] = useState(phase?.starterCode || '');
   const [attempts, setAttempts] = useState(savedBoss?.attempts || 0);
   const [hintsUsedCount, setHintsUsedCount] = useState(savedBoss?.hintsUsed || 0);
   const [solutionViewed, setSolutionViewed] = useState(false);
@@ -93,11 +97,11 @@ function BossBattleInner({ bossId }) {
   }, [showIntro]);
 
   useEffect(() => {
-    setCode(phase.starterCode);
+    setCode(phase?.starterCode || '');
     setShowHint(false);
     setStatus('idle');
     setFeedbackMessage('');
-  }, [phaseIdx, phase.starterCode]);
+  }, [phaseIdx, phase?.starterCode]);
 
   const damagePerPhase = boss.damagePerPhase ?? 3;
   const bossHp = defeatedNow
@@ -235,6 +239,29 @@ function BossBattleInner({ bossId }) {
     );
   };
 
+  if (!boss || !phase) {
+    return (
+      <div className="flex min-h-screen flex-col bg-gradient-to-b from-[#2A1948] via-[#3A2263] to-[#23143C] text-[#45315D]">
+        <MinimalNavHeader pathname={pathname} />
+        <main className="mx-auto flex max-w-md flex-1 items-center justify-center p-6">
+          <div className="w-full rounded-[2rem] border-3 border-[#DFCEFA] bg-[#FFFDF9] p-7 text-center shadow-[0_18px_40px_-10px_rgba(20,8,45,0.45)]">
+            <h1 className="font-[var(--font-display)] text-2xl font-bold text-[#45315D]">
+              Something went wrong 😕
+            </h1>
+            <p className="mt-2 text-sm font-bold text-[#6E5693]">
+              We couldn&apos;t load this boss battle right now.
+            </p>
+            <div className="mt-5 flex justify-center gap-3">
+              <GameButton variant="primary" onClick={() => navigate('/worlds')}>
+                <span>Back to Worlds</span>
+              </GameButton>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   if (!isUnlocked && !savedBoss?.defeated) {
     return (
       <div className="flex min-h-screen flex-col bg-gradient-to-b from-[#2A1948] via-[#3A2263] to-[#23143C] text-[#45315D]">
@@ -263,7 +290,7 @@ function BossBattleInner({ bossId }) {
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-gradient-to-b from-[#2A1948] via-[#37215F] to-[#23143C] text-[#45315D]">
-      <MinimalNavHeader pathname={pathname} />
+      <MinimalNavHeader pathname={pathname} showMobileBottomNav={false} />
 
       <main className="relative z-10 mx-auto flex w-full max-w-[1380px] flex-1 flex-col justify-center px-4 pb-5 pt-2 sm:px-6">
         {/* Compact Back & Arena Breadcrumb Strip */}
@@ -303,7 +330,7 @@ function BossBattleInner({ bossId }) {
           <div className="min-w-0 lg:col-span-5">
             <DebugChallenge
               phase={phase}
-              totalPhases={boss.phases.length}
+              totalPhases={phases.length}
               code={code}
               onChange={setCode}
               onRunCode={handleRunCode}

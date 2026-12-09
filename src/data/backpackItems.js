@@ -1,71 +1,117 @@
+import { SHOP_ITEMS } from './shopItemsData';
+
+export const EQUIPMENT_SLOTS = [
+  'head',
+  'face',
+  'outfit',
+  'back',
+  'accessory',
+  'pet',
+  'effect',
+];
+
+export const EQUIPMENT_SLOT_META = [
+  { id: 'head', label: 'Head', icon: '🧢' },
+  { id: 'face', label: 'Face', icon: '🕶️' },
+  { id: 'outfit', label: 'Outfit', icon: '👕' },
+  { id: 'back', label: 'Back', icon: '🦸' },
+  { id: 'accessory', label: 'Accessory', icon: '🪄' },
+  { id: 'pet', label: 'Pet', icon: '🐾' },
+  { id: 'effect', label: 'Special', icon: '✨' },
+];
+
 export const BACKPACK_CATEGORIES = [
   { id: 'all', label: 'All', icon: '⭐' },
   { id: 'outfits', label: 'Outfits', icon: '👕' },
-  { id: 'pets', label: 'Pets', icon: '🐾' },
+  { id: 'accessories', label: 'Accessories', icon: '🎀' },
+  { id: 'head', label: 'Head', icon: '🧢' },
+  { id: 'face', label: 'Face', icon: '🕶️' },
+  { id: 'back', label: 'Back', icon: '🦸' },
   { id: 'room', label: 'Room', icon: '🏠' },
-  { id: 'collectibles', label: 'Collectibles', icon: '🎒' },
+  { id: 'special', label: 'Special', icon: '✨' },
 ];
 
 export const EMPTY_EQUIPPED_ITEMS = {
   head: null,
   face: null,
+  outfit: null,
   back: null,
+  accessory: null,
   pet: null,
+  effect: null,
 };
 
 export const DEFAULT_EQUIPPED_ITEMS = {
   head: 'star-explorer-cap',
   face: null,
+  outfit: null,
   back: null,
+  accessory: null,
   pet: null,
+  effect: null,
 };
 
-export const BACKPACK_ITEMS = [
+/**
+ * Starter items built into every explorer's Backpack + unlockable collectibles.
+ */
+export const STARTER_BACKPACK_ITEMS = [
   {
     id: 'star-explorer-cap',
     name: 'Star Explorer Cap',
     description: 'Your adventure cap!',
-    category: 'outfits',
+    category: 'head',
+    groups: ['accessories', 'head'],
     slot: 'head',
     chipIcon: '🧢',
+    icon: '🧢',
     rarity: 'Starter',
     actionType: 'equip',
+    starterOwned: true,
     defaultEquipped: true,
     unlockCheck: () => true,
   },
   {
     id: 'rainbow-backpack',
     name: 'Rainbow Backpack',
-    description: 'Your colorful buddy!',
-    category: 'collectibles',
+    description: 'Your colorful adventure bag!',
+    category: 'back',
+    groups: ['accessories', 'back'],
     slot: 'back',
     chipIcon: '🎒',
-    rarity: 'Rare',
+    icon: '🎒',
+    rarity: 'Starter',
     actionType: 'equip',
+    starterOwned: true,
     defaultEquipped: false,
     unlockCheck: () => true,
   },
   {
     id: 'magic-glasses',
     name: 'Magic Glasses',
-    description: 'See the wonder clearly!',
-    category: 'outfits',
+    description: 'See every wonder clearly!',
+    category: 'face',
+    groups: ['accessories', 'face'],
     slot: 'face',
     chipIcon: '🥽',
-    rarity: 'Cool',
+    icon: '👓',
+    rarity: 'Starter',
     actionType: 'equip',
+    starterOwned: true,
     defaultEquipped: false,
     unlockCheck: () => true,
   },
   {
     id: 'bunny-friend',
     name: 'Bunny Friend',
-    description: 'A tiny friend for Pip!',
-    category: 'pets',
+    description: 'A tiny hopping friend beside your buddy!',
+    category: 'accessories',
+    groups: ['accessories', 'pets'],
     slot: 'pet',
     chipIcon: '🐰',
+    icon: '🐰',
     rarity: 'Cute',
     actionType: 'use',
+    starterOwned: true,
     defaultEquipped: false,
     unlockCheck: () => true,
   },
@@ -73,70 +119,125 @@ export const BACKPACK_ITEMS = [
     id: 'flower-crown',
     name: 'Flower Crown',
     description: 'A pretty flower crown!',
-    category: 'outfits',
+    category: 'head',
+    groups: ['accessories', 'head'],
     slot: 'head',
     chipIcon: '🌸',
+    icon: '🌸',
     rarity: 'Pretty',
     actionType: 'equip',
+    starterOwned: true,
     defaultEquipped: false,
     unlockCheck: () => true,
   },
   {
     id: 'golden-star',
-    name: 'Golden Star',
-    description: 'A shiny collectible!',
-    category: 'collectibles',
-    slot: null,
+    name: 'Golden Star Pin',
+    description: 'A shiny golden star pin!',
+    category: 'accessories',
+    groups: ['accessories', 'special'],
+    slot: 'accessory',
     chipIcon: '⭐',
+    icon: '⭐',
     rarity: 'Shiny',
-    actionType: 'owned',
+    actionType: 'equip',
+    starterOwned: true,
     defaultEquipped: false,
     unlockCheck: () => true,
   },
   {
     id: 'moon-lamp',
     name: 'Moon Lamp',
-    description: "Brightens Pip's Room!",
+    description: "Brightens your buddy's room!",
     category: 'room',
+    groups: ['room'],
     slot: null,
     chipIcon: '🌙',
+    icon: '🌙',
     rarity: 'Cozy',
     actionType: 'room',
+    roomPlaceable: true,
+    starterOwned: true,
     defaultEquipped: false,
     unlockCheck: () => true,
   },
   {
     id: 'mystery-box',
     name: 'Mystery Box',
-    description: 'Complete more quests to unlock!',
-    category: 'collectibles',
+    description: 'Complete 5 lessons to unlock!',
+    category: 'special',
+    groups: ['special'],
     slot: null,
     chipIcon: '🎁',
+    icon: '🎁',
     rarity: 'Surprise',
     actionType: 'owned',
     defaultEquipped: false,
-    unlockRequirementText: 'Keep exploring to unlock!',
+    unlockRequirementText: 'Complete 5 lessons to unlock!',
     unlockCheck: ({ stats }) => (stats?.levelsCompleted || 0) >= 5,
   },
 ];
 
-const ITEM_BY_ID = Object.fromEntries(BACKPACK_ITEMS.map((item) => [item.id, item]));
+// Unified catalog merging Starter items + Purchasable Shop items (single registry, no duplicates)
+const mergedMap = new Map();
+for (const starter of STARTER_BACKPACK_ITEMS) {
+  mergedMap.set(starter.id, starter);
+}
+for (const shopItem of SHOP_ITEMS) {
+  const existing = mergedMap.get(shopItem.id);
+  const actionType = shopItem.roomPlaceable
+    ? 'room'
+    : shopItem.slot
+      ? 'equip'
+      : 'owned';
+  mergedMap.set(shopItem.id, {
+    ...(existing || {}),
+    ...shopItem,
+    chipIcon: shopItem.icon,
+    actionType,
+    fromShop: true,
+  });
+}
+
+export const ALL_CUSTOMIZATION_ITEMS = Array.from(mergedMap.values());
+export const ITEM_BY_ID = Object.fromEntries(
+  ALL_CUSTOMIZATION_ITEMS.map((item) => [item.id, item])
+);
+
+// Keep BACKPACK_ITEMS export backward-compatible (starter items + owned shop items resolved dynamically)
+export const BACKPACK_ITEMS = STARTER_BACKPACK_ITEMS;
+
+export function getCustomizationItemById(id) {
+  if (!id || typeof id !== 'string') return null;
+  return ITEM_BY_ID[id] || null;
+}
+
+export function matchesBackpackCategory(item, categoryId) {
+  if (!item) return false;
+  if (!categoryId || categoryId === 'all') return true;
+  if (item.category === categoryId) return true;
+  if (Array.isArray(item.groups) && item.groups.includes(categoryId)) return true;
+  if (categoryId === 'accessories' && ['head', 'face', 'back', 'accessory', 'pet'].includes(item.slot)) {
+    return true;
+  }
+  return false;
+}
 
 /**
- * Normalizes saved equipment state (supports both new slot-based objects and
- * legacy { [itemId]: boolean } maps) into { head, face, back, pet }.
+ * Normalizes saved equipment state across all 7 slots:
+ * { head, face, outfit, back, accessory, pet, effect }.
+ * Safely ignores unknown/unavailable item IDs without throwing.
  */
-export function normalizeEquippedItems(raw) {
+export function normalizeEquippedItems(raw, fallback = DEFAULT_EQUIPPED_ITEMS) {
   const base = { ...EMPTY_EQUIPPED_ITEMS };
   if (!raw || typeof raw !== 'object') {
-    return { ...DEFAULT_EQUIPPED_ITEMS };
+    return { ...EMPTY_EQUIPPED_ITEMS, ...fallback };
   }
 
-  const hasSlotShape =
-    'head' in raw || 'face' in raw || 'back' in raw || 'pet' in raw;
+  const hasSlotShape = EQUIPMENT_SLOTS.some((slot) => slot in raw);
 
   if (hasSlotShape) {
-    for (const slot of ['head', 'face', 'back', 'pet']) {
+    for (const slot of EQUIPMENT_SLOTS) {
       const id = raw[slot];
       if (id && ITEM_BY_ID[id]?.slot === slot) {
         base[slot] = id;
@@ -149,7 +250,7 @@ export function normalizeEquippedItems(raw) {
   for (const [id, isOn] of Object.entries(raw)) {
     if (!isOn) continue;
     const item = ITEM_BY_ID[id];
-    if (item?.slot) {
+    if (item?.slot && EQUIPMENT_SLOTS.includes(item.slot)) {
       base[item.slot] = id;
     }
   }

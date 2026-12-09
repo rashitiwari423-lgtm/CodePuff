@@ -456,6 +456,7 @@ export function OceanThemeArt({ className = 'h-28 w-36' }) {
 
 export function ThemeArtById({ themeId, className }) {
   switch (themeId) {
+    case 'hero':
     case 'superhero':
       return <SuperheroThemeArt className={className} />;
     case 'unicorn':
